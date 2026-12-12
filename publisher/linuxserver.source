@@ -1,0 +1,11 @@
+# linuxserver.source: LinuxServer.io image docs (one page per image) and general guides.
+[source]
+name     = linuxserver
+title    = LinuxServer.io image documentation
+covers   = publisher:linuxserver
+kind     = git
+url      = https://github.com/linuxserver/docker-documentation
+branch   = main
+pull     = /docs/images/*.md, /docs/general/*.md, /docs/misc/*.md
+license  = see the repository
+refresh  = monthly

@@ -1,0 +1,11 @@
+# gluetun.source: Gluetun VPN client wiki (setup per provider, errors, FAQ).
+[source]
+name     = gluetun
+title    = Gluetun wiki
+covers   = app:gluetun, role:vpn
+kind     = git
+url      = https://github.com/qdm12/gluetun-wiki
+branch   = main
+pull     = /setup/**/*.md, /errors/**/*.md, /faq/**/*.md, /README.md
+license  = see the repository
+refresh  = monthly

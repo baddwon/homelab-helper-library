@@ -1,0 +1,11 @@
+# hotio.source: hotio image documentation.
+[source]
+name     = hotio
+title    = hotio image documentation
+covers   = publisher:hotio
+kind     = git
+url      = https://github.com/hotio/website
+branch   = master
+pull     = /docs/**/*.md
+license  = see the repository
+refresh  = monthly

@@ -1,0 +1,11 @@
+# truenas.source: official TrueNAS SCALE documentation. One branch per release: bump branch when a new release comes out.
+[source]
+name     = truenas
+title    = TrueNAS documentation
+covers   = platform:truenas
+kind     = git
+url      = https://github.com/truenas/documentation
+branch   = 25.10
+pull     = /content/SCALETutorials/**/*.md, /content/SCALEUIReference/**/*.md, /content/GettingStarted/**/*.md
+license  = see the repository
+refresh  = monthly

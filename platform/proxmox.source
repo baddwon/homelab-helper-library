@@ -1,0 +1,11 @@
+# proxmox.source: official Proxmox VE admin guide (AsciiDoc sources).
+[source]
+name     = proxmox
+title    = Proxmox VE administration guide
+covers   = platform:proxmox
+kind     = git
+url      = https://github.com/proxmox/pve-docs
+branch   = master
+pull     = /*.adoc
+license  = GFDL (see the repository)
+refresh  = monthly

@@ -1,0 +1,11 @@
+# unraid.source: official Unraid OS documentation (English only).
+[source]
+name     = unraid
+title    = Unraid OS documentation
+covers   = platform:unraid
+kind     = git
+url      = https://github.com/unraid/docs
+branch   = main
+pull     = /docs/**/*.md, /docs/**/*.mdx
+license  = see the repository
+refresh  = monthly

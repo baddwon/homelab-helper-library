@@ -1,0 +1,11 @@
+# docker.source: official Docker manuals, only the parts a homelab needs (Engine, Compose).
+[source]
+name     = docker
+title    = Docker Engine and Compose manuals
+covers   = runtime:docker
+kind     = git
+url      = https://github.com/docker/docs
+branch   = main
+pull     = /content/manuals/engine/**/*.md, /content/manuals/compose/**/*.md
+license  = Apache-2.0 (see the repository)
+refresh  = monthly
