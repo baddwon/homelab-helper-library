@@ -52,6 +52,11 @@ Each guide in `guides/` has the same parts: how to recognise the platform from a
 and whether to back them up, things to know, and things the AI must never suggest. Where a guide and the
 live server disagree, the server wins and the AI says so. Tested on a real box so far: Unraid.
 
+## Read-only access how-tos
+
+`guides/access/` has one page per device: the simplest way to see what is needed (files first, then
+no-login checks, then a read-only account), with test and remove steps, written from vendor docs.
+
 ## Use it with any local model
 
 Pull the sources, search them for the passages that match a question, and give only those passages to the
