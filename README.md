@@ -14,7 +14,7 @@ docs, and you always read the owner's current version.
 
 | Folder | What | Examples |
 | --- | --- | --- |
-| `platform/` | the operating system of the box | Unraid, Proxmox, TrueNAS |
+| `platform/` | the operating system of the box: its docs (`.source`) and its **platform profile** (`.conf`), which tells the helper's look where that platform keeps things | Unraid, plain Linux with Docker, Proxmox, TrueNAS |
 | `runtime/` | what runs the apps | Docker |
 | `publisher/` | who builds the container images | LinuxServer.io, hotio, binhex |
 | `app/` | one app with its own docs | Gluetun |
