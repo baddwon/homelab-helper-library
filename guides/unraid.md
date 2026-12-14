@@ -2,6 +2,7 @@
 
 Rules and facts the helper AI uses on an Unraid box. Written by the project, checked against the
 `unraid` library source. Where this guide and the live server disagree, the server wins: say so.
+Tried on a real box: yes.
 
 ## How to recognise it (from a scan)
 - `/etc/unraid-version` exists; platform line says `Unraid <version>`.

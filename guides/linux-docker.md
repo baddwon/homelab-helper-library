@@ -2,6 +2,7 @@
 
 Rules and facts the helper AI uses on a general Linux server running Docker. Checked against the `docker`
 library source.
+Tried on a real box: yes, on a made-up box in the helper's tests only.
 
 ## How to recognise it (from a scan)
 - `/etc/os-release` names a normal distribution; none of the appliance markers (Unraid, Proxmox, TrueNAS, Synology).

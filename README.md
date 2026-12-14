@@ -1,75 +1,77 @@
 # Homelab Helper library
 
-Documentation the Homelab Helper AI reads, and short rules for each platform.
+The shared knowledge Homelab Helper works from: **profiles** that describe things it may find, and **links**
+to the official documentation its optional local AI reads. Nothing here is specific to anyone's own setup.
 
-The helper AI (a local model such as one running in Ollama) does not get "trained". It gets a library:
-before it answers a question about a platform or an app, it searches these documents and must name the
-file it used, or say "not in my documents".
+## How the helper uses it
 
-This repository holds **links, not copies**. Each `.source` file says where one set of official documentation
-lives and which parts to pull. The tool pulls them onto your own machine, so nobody redistributes anyone's
-docs, and you always read the owner's current version.
+Homelab Helper asks the same seven questions of everything it finds, and the profiles hold the answers:
+
+1. What are you?
+2. What do we need to do with you?
+3. Where do you store things?
+4. What do you do, and what do you work with?
+5. How can we check you?
+6. How can we rebuild you, and what is needed first?
+7. How do we make sure you keep running?
+
+Discovery happens in stages, each needing more trust than the last:
+
+| Stage | What it looks at | Profiles used |
+| --- | --- | --- |
+| Server discovery | the box it runs on: its platform, containers, scheduled scripts, add-ons | `platform/`, `containers/`, `tools/` |
+| Network discovery | other devices it can reach without logging in | `devices/` |
+| Closer look | a device or app the owner grants read-only access to | `devices/`, `guides/access/` |
+
+When nothing matches, the helper uses a generic profile and, if the owner has a local AI, follows the AI
+rules in `containers/AI-RULES.md` to suggest answers that the owner confirms.
 
 ## Folders
 
-| Folder | What | Examples |
-| --- | --- | --- |
-| `platform/` | the operating system of the box: its docs (`.source`) and its **platform profile** (`.conf`), which tells the helper's look where that platform keeps things | Unraid, plain Linux with Docker, Proxmox, TrueNAS |
-| `runtime/` | what runs the apps | Docker |
-| `publisher/` | who builds the container images | LinuxServer.io, hotio, binhex |
-| `app/` | one app with its own docs | Gluetun |
-| `containers/` | how the helper treats each container it recognises: what to keep, what to watch, how it comes back; plus the AI rules for ones it doesn't | Plex, Sonarr, Vaultwarden |
-| `tools/` | backup and sync tools (Syncthing, Duplicati, Kopia, Backrest...): how to find them and read what they already cover | Syncthing, Duplicati |
-| `devices/` | device profiles with shared read-only scripts that run from variables | Juniper EX, UniFi UDM |
-| `guides/` | the project's own short rules per platform (not pulled from anywhere) | Unraid, Proxmox, TrueNAS, Linux + Docker, Synology |
+| Folder | Holds |
+| --- | --- |
+| `platform/` | one **platform profile** per operating system (where it keeps templates, scripts, settings), plus links to its docs |
+| `containers/` | one **container profile** per app, one per image publisher, and a generic fallback |
+| `tools/` | one profile per backup or sync tool: how to find it and read what it already covers |
+| `devices/` | one **device profile** per kind of device (switch, router, NAS...), with shared read-only scripts |
+| `guides/` | short rules per platform, and `guides/access/`: how to make a read-only account on each kind of device |
+| `runtime/`, `publisher/`, `app/` | links to official documentation for the AI to read |
 
-## A `.source` file
+Each folder's README lists the keys its profiles use. Every profile names the official page its facts come
+from (`source`) and when someone last checked it (`checked`).
+
+## Documentation links (`.source` files)
+
+The library holds **links, not copies**. Each `.source` file says where one set of official documentation
+lives and which parts to pull. The helper pulls them onto the owner's own machine, so nobody redistributes
+anyone's docs and the owner always reads the current version.
 
 ```ini
 # name.source: one line on what this is.
 [source]
 name     = short-name            # folder name on disk, lowercase
 title    = Human title
-covers   = platform:unraid       # what questions it answers (platform:, runtime:, publisher:, app:, role:)
+covers   = platform:<name>       # what questions it answers (platform:, runtime:, publisher:, app:, role:)
 kind     = git                   # git (a public repository); web pages later
-url      = https://github.com/owner/repo
+url      = https://example.com/owner/repo
 branch   = main
 pull     = /docs/**/*.md         # only these files (comma separated); keep it small
 license  = see the repository
 refresh  = monthly               # how often the tool pulls again
 ```
 
-## On disk after a pull (human-readable, no database)
+After a pull, everything is plain files: `knowledge/library/<name>/SOURCE.txt` (url, commit, date) and
+the documents exactly as published. No database.
 
-```
-knowledge/
-  library/
-    unraid/
-      SOURCE.txt                 # url, commit, date pulled
-      docs/unraid-os/...         # the files exactly as published
-```
+The AI does not get "trained". Before it answers, the helper searches these documents and gives the AI only
+the matching passages, with the rule: answer only from these, name the file, otherwise say "not in my
+documents". Where a guide and the live server disagree, the server wins and the AI says so.
 
-## Platform guides
+## Adding to the library (pull request)
 
-Each guide in `guides/` has the same parts: how to recognise the platform from a scan, where things live
-and whether to back them up, things to know, and things the AI must never suggest. Where a guide and the
-live server disagree, the server wins and the AI says so. Tested on a real box so far: Unraid.
-
-## Read-only access how-tos
-
-`guides/access/` has one page per device: the simplest way to see what is needed (files first, then
-no-login checks, then a read-only account), with test and remove steps, written from vendor docs.
-
-## Use it with any local model
-
-Pull the sources, search them for the passages that match a question, and give only those passages to the
-model with the rule "answer only from these documents, name the file, otherwise say: not in my documents".
-Homelab Helper does exactly that; the related app profiles live in `homelab-watcher-profiles`.
-
-## Adding a source (pull request)
-
-1. Official documentation only (the project's own docs or wiki), publicly readable.
-2. `pull =` only the useful parts: English, text files, no images, no translations, no vendored code.
-3. One `.source` per project, in the folder that fits.
-4. Nothing from your own setup in the file.
-5. The check in `.github/workflows/check.yml` must pass: the repository and branch exist and `pull =` finds files.
+1. Copy a profile of the same kind, change it, and keep every key the folder's README lists.
+2. Facts from official documentation only, linked in `source`.
+3. Nothing from your own setup: no names, addresses, domains or paths of your own. Examples use made-up
+   values (`192.0.2.x`, `example.com`).
+4. Scripts follow the rules in `devices/README.md`: read-only, variables only, `DRY_RUN=1`.
+5. The checks in `.github/workflows/check.yml` must pass.

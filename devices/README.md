@@ -4,10 +4,12 @@ One folder per kind of device (switch, router, NAS...). Each holds a `profile.co
 Homelab Helper offers a profile when it recognises the device, asks for the profile's variables, and runs
 its scripts on a schedule with a read-only login.
 
-| Profile | Scripts |
+Folders are named `<vendor>-<product family>`. A typical profile has:
+
+| Script | What it does |
 | --- | --- |
-| `juniper-ex/` | `config-backup.sh` keeps a copy of the configuration when it changes; `check.sh` reports alarms, a recent reboot, and chosen interfaces |
-| `unifi-udm/` | `check.sh` reports internet up, every UniFi device online, and the VPN status |
+| `check.sh` | reports what matters for that device: up, alarms, a recent reboot, ports or links that should be up |
+| `config-backup.sh` | keeps a copy of the device's configuration when it changes (devices that can show it read-only) |
 
 ## profile.conf keys
 

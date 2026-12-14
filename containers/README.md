@@ -78,7 +78,7 @@ containers/
 ## Check scripts (`containers/checks/`)
 
 A profile's `check = <name> | script <file>.sh` runs a script from `containers/checks/`, for what a single page
-or API call can't tell (Syncthing: every folder and device). Same rules as device scripts: read-only (GET
+or API call can't tell (a sync tool: every folder and every device it syncs with). Same rules as device scripts: read-only (GET
 requests only), settings from variables, any key read from a file, `DRY_RUN=1` shows what it would do, one
 `ok|warn|fail <check> <message>` line per result, exit 0 (all fine), 1 (something failed) or 2 (it could not
 run). The helper gives every check script `URL` (the container's address and the profile's port) and, when the

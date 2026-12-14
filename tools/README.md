@@ -1,6 +1,6 @@
 # Backup and sync tools
 
-Tools people already use to copy big folders and shares: Syncthing, Duplicati, Kopia, Backrest, Borgmatic, rsync scripts and so on.
+Tools people already use to copy big folders and shares: sync tools, versioned backup tools, and copy scripts.
 Homelab Helper does not replace them. It finds them, reads what they already cover, and only asks about folders nothing covers.
 
 ## Keys
@@ -10,10 +10,10 @@ Homelab Helper does not replace them. It finds them, reads what they already cov
 | `name` | the tool's name |
 | `kind` | `sync` (keeps two places the same), `backup` (keeps versions), or `copy` (one-way copy, no versions) |
 | `match` | words in a container's image name that mean this tool runs as a container |
-| `plugin` | the Unraid plugin name (`<name>.plg`) |
-| `script-words` | words in a User Script that mean the script uses this tool |
+| `plugin` | the platform add-on's name, when the tool is installed as one (the platform profile says where add-ons are) |
+| `script-words` | words in a scheduled script that mean the script uses this tool |
 | `reads` | file(s) inside its settings folder (or an absolute path) that list what it covers |
-| `reads-kind` | how that file is read: `syncthing-xml`, `backrest-json`, `borgmatic-yaml`, `duplicacy-json`, `appdata-backup-json`, `script` (lines in a script), or `ask` (the owner is asked once) |
+| `reads-kind` | how that file is read: one reader per file format (`*-xml`, `*-json`, `*-yaml`, named after the tool whose format it is), `script` (lines in a script), or `ask` (the owner is asked once) |
 | `covers` | in plain words, what counts as covered |
 | `ask` | the question for the owner when nothing can be read |
 | `watch` | how the tool itself is (or later will be) watched |

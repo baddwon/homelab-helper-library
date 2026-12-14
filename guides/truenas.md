@@ -1,6 +1,7 @@
 # Guide: TrueNAS SCALE
 
 Rules and facts the helper AI uses on a TrueNAS SCALE box. Checked against the `truenas` library source.
+Tried on a real box: no.
 
 ## How to recognise it (from a scan)
 - Debian-based appliance; `midclt` answers; `/data/freenas-v1.db` exists; pools under `/mnt/<pool>`.

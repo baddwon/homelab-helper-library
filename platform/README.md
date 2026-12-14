@@ -17,13 +17,13 @@ The owner can name the platform in `helper.conf` (`PLATFORM=`), and that always 
 | `recognise` | files (under `/host`) that only this platform has, comma separated; any one is enough |
 | `fact` * | `<label> \| <reader> <file> [key]`: a fact for the summary. Readers: `ini` (`KEY="value"` lines), `file` (first line). First one found per label wins. `name` becomes the server name. |
 | `folder` * | `<path under /host> \| what it gives`: shown in "what I can see" |
-| `same-place` | `<regex> -> <replacement>`: two paths that are the same folder (Unraid pools and `/mnt/user`) |
+| `same-place` | `<regex> -> <replacement>`: two paths that are the same folder (for example one share seen through a pool and through a combined view) |
 | `appdata-guess` | host folders that are the app data folder when the template did not say (`*` allowed) |
 | `data-folders` | host folders that hold data (comma separated), or `any` (everything except the system's own) |
 | `share-depth` | a host path this many levels deep or less is a whole share or pool, never one container's own |
 | `shares-root` | the host folder the optional `/host/shares` view shows |
 | `template` | where a container's template lives (`{name}` = container name), or `compose-label` (read from Compose's labels) |
-| `scripts` * | `<reader> <path>`: scheduled scripts. Readers: `user-scripts` (Unraid User Scripts plugin), `cron-system` (lines with a user field: /etc/crontab, /etc/cron.d), `cron-user` (per-user crontabs), `systemd-timers` (`.timer` + `.service` files) |
+| `scripts` * | `<reader> <path>`: scheduled scripts. Readers: `user-scripts` (a folder per script, holding `script` and a `name` file), `cron-system` (lines with a user field: /etc/crontab, /etc/cron.d), `cron-user` (per-user crontabs), `systemd-timers` (`.timer` + `.service` files) |
 | `addons`, `addon-word` | add-on files (`*` = the add-on's name), and what the platform calls them |
 | `gateway` | `<reader> <file> <key>`: the router's address |
 | `system-keep` | `<path> \| what it is`: the platform's own settings to keep for a rebuild |

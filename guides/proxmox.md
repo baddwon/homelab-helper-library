@@ -1,6 +1,7 @@
 # Guide: Proxmox VE
 
 Rules and facts the helper AI uses on a Proxmox VE host. Checked against the `proxmox` library source.
+Tried on a real box: no.
 
 ## How to recognise it (from a scan)
 - `/etc/pve` exists; `pveversion` answers; platform is Debian with a `-pve` kernel.
