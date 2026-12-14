@@ -60,6 +60,7 @@ containers/
 | `live-db` | database files that must never be copied while the app runs, comma separated, `*` allowed |
 | `encrypt` | `always` when the settings hold passwords, keys or tokens in plain text |
 | `restore` | how it comes back, in plain words |
+| `data` | other folders inside the container that are its own data (e.g. `/var/lib/crowdsec/data`), comma separated; kept with it like the settings folder |
 | `other-folders` | `access-only` when the other folders it maps only let it reach files (a file manager, a sync tool), so they are not its data and are not asked about under it |
 | `key-file`, `port` | where the app keeps its API key (a file in the settings folder), and its usual port |
 | `note` | anything else worth knowing, one line |
