@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # syncthing-status.sh: are Syncthing's folders in sync with every device they are shared with?
 # Read-only: only GET requests to Syncthing's own REST API. It learns what is normal, then only complains about what
-# stays abnormal (the same rules badd's Syncthing observer used):
+# stays abnormal (the rules come from an earlier, field-tested observer):
 #  * For every folder and every device it is shared with (and this server itself), it counts how long that pair has
 #    been behind, but only while the device is CONNECTED: a switched-off laptop is not behind, it is off.
 #  * Each time a pair catches up, that time is added to the pair's log (the last KEEP_SAMPLES). Its normal is the
