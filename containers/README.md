@@ -1,5 +1,10 @@
 # Container defaults
 
+Each file answers the helper's seven questions for one app: what are you (`name`, `what`), what do we need
+to do (`category`, `watch`), where does it store stuff (`settings`, `data`, `own-backups`, `skip`), what does it
+do and work with (`what`, `needs`), how can we check it (`check`), how can we rebuild it and what is needed
+(`restore`, `needs`, `encrypt`, `live-db`), and how do we make sure it is running (`check`, run by the helper).
+
 How Homelab Helper treats a container it recognises: what is worth keeping, what the app already backs up
 itself, what must never be copied while it runs, and how it comes back.
 
@@ -48,6 +53,8 @@ containers/
 | Key | Meaning |
 | --- | --- |
 | `name` | the app's name as people know it |
+| `what` | one plain line: what it does ("finds and downloads TV shows") |
+| `needs` | what it works with: `<role>: <app>, <app>; <role>: ...` (any one app per role is enough). The helper marks the ones running on this server, so the rebuild order and the recovery doc know what comes back first. |
 | `match` | words found in the image name (comma separated). The longest matching word wins. |
 | `publisher` | publishers only: image prefixes, e.g. `lscr.io/linuxserver/, linuxserver/` |
 | `category` | the starting category (see above) |
