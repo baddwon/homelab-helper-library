@@ -76,7 +76,8 @@ requests only), settings from variables, any key read from a file, `DRY_RUN=1` s
 `ok|warn|fail <check> <message>` line per result, exit 0 (all fine), 1 (something failed) or 2 (it could not
 run). The helper gives every check script `URL` (the container's address and the profile's port) and, when the
 profile names a key file, `KEY_FILE` (that file in the settings folder). Your own scripts in `/config/checks/`
-get the same.
+get the same. A check that learns what is normal also gets `STATE_DIR`, a folder only it writes to
+(`/config/state/<row>/`), where it keeps what it learned as plain JSON.
 
 ## How the helper talks to each container
 

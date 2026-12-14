@@ -50,22 +50,8 @@ for s in containers/checks/*.sh; do
   [[ $rc -eq 2 ]] || bad "$s" "with no variables it should stop with exit 2 (got $rc)"
   [[ $fail -eq 0 ]] && echo "ok   $s"
 done
-# Syncthing against a made-up Syncthing: the right lines, twice the same.
-if command -v python3 >/dev/null && command -v jq >/dev/null; then
-  t=$(mktemp -d); echo '<configuration><gui><apikey>testkey123</apikey></gui></configuration>' > "$t/config.xml"
-  python3 .github/fake-syncthing.py 18777 & fpid=$!; sleep 1
-  run() { env -i PATH="$PATH" URL=http://127.0.0.1:18777 KEY_FILE="$t/config.xml" bash containers/checks/syncthing-status.sh 2>&1; }
-  out=$(run); rc=$?
-  for want in "ok syncthing-device-server-b " "fail syncthing-device-old-laptop " "ok syncthing-folder-backups " \
-              "fail syncthing-folder-photos Photos: 3 file errors" "warn syncthing-folder-docs Docs: other side behind"; do
-    grep -qF "$want" <<<"$out" || bad syncthing-status.sh "missing '$want' in: $out"
-  done
-  [[ $rc -eq 1 ]] || bad syncthing-status.sh "exit should be 1 when a check fails (got $rc)"
-  out=$(env -i PATH="$PATH" URL=http://127.0.0.1:18777 KEY_FILE=/dev/null bash containers/checks/syncthing-status.sh 2>&1); rc=$?
-  [[ $rc -eq 2 ]] || bad syncthing-status.sh "no key should stop with exit 2 (got $rc: $out)"
-  kill $fpid; rm -rf "$t"
-  [[ $fail -eq 0 ]] && echo "ok   syncthing-status.sh against a made-up Syncthing"
-fi
+# Syncthing against a made-up Syncthing, over made-up days.
+if command -v python3 >/dev/null && command -v jq >/dev/null; then bash .github/test-syncthing.sh || fail=1; fi
 
 # Two app files must not claim the same match word.
 dups=$(sed -n 's/^match *= *//p' containers/apps/*.conf | tr ',' '\n' | sed 's/^ *//; s/ *$//' | sort | uniq -d)
