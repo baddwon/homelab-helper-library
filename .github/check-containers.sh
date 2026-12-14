@@ -2,7 +2,7 @@
 # check-containers.sh: every containers/*.conf uses only known keys and allowed values.
 set -u
 fail=0
-keys=" name match publisher category watch health settings skip own-backups own-backups-when live-db encrypt restore key-file port other-folders data note source checked "
+keys=" name match publisher category watch health settings skip own-backups own-backups-when live-db encrypt restore key-file port other-folders data check note source checked "
 bad() { echo "FAIL $1: $2"; fail=1; }
 for f in containers/generic.conf containers/apps/*.conf containers/publishers/*.conf; do
   get() { sed -n "s/^$1 *= *//p" "$f" | head -1; }
@@ -28,6 +28,11 @@ for f in containers/generic.conf containers/apps/*.conf containers/publishers/*.
   s=$(get source); [[ -z "$s" || "$s" == https://* ]] || bad "$f" "source must be https"
   d=$(get checked); [[ -z "$d" || "$d" =~ ^20[0-9]{2}-[01][0-9]-[0-3][0-9]$ ]] || bad "$f" "checked must be a date"
   [[ "$(get settings)" == "" || "$(get settings)" == /* ]] || bad "$f" "settings must start with /"
+  # Checks: "<label> | <how>"; how = running | http <path> | api <path> key=<file>:<field> | script <file>.
+  while IFS= read -r c; do
+    [[ "$c" =~ ^[^|]+\ \|\ (running|http\ /[^ ]*( port=[0-9]+)?|api\ /[^ ]*( port=[0-9]+)?\ key=[^ :]+:[A-Za-z_]+|script\ [a-z0-9._/-]+\.sh)$ ]] || bad "$f" "check not understood: $c"
+  done < <(sed -n 's/^check *= *//p' "$f")
+  [[ "$f" != */apps/* ]] || grep -q '^check *= *Container running | running$' "$f" || bad "$f" "first check should be: Container running | running"
   [[ $fail -eq 0 ]] && echo "ok   $f"
 done
 # Two app files must not claim the same match word.
