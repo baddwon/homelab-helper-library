@@ -19,6 +19,8 @@ docs, and you always read the owner's current version.
 | `publisher/` | who builds the container images | LinuxServer.io, hotio, binhex |
 | `app/` | one app with its own docs | Gluetun |
 | `containers/` | how the helper treats each container it recognises: what to keep, what to watch, how it comes back; plus the AI rules for ones it doesn't | Plex, Sonarr, Vaultwarden |
+| `tools/` | backup and sync tools (Syncthing, Duplicati, Kopia, Backrest...): how to find them and read what they already cover | Syncthing, Duplicati |
+| `devices/` | device profiles with shared read-only scripts that run from variables | Juniper EX, UniFi UDM |
 | `guides/` | the project's own short rules per platform (not pulled from anywhere) | Unraid, Proxmox, TrueNAS, Linux + Docker, Synology |
 
 ## A `.source` file

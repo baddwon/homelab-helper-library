@@ -10,4 +10,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash .github/check-containers.sh
+      - run: bash .github/check-tools.sh
+      - run: bash .github/check-devices.sh
       - run: bash .github/check-sources.sh
