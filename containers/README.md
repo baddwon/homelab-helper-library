@@ -1,0 +1,72 @@
+# Container defaults
+
+How Homelab Helper treats a container it recognises: what is worth keeping, what the app already backs up
+itself, what must never be copied while it runs, and how it comes back.
+
+The helper matches each container's image to a file here. It looks for an app file first, then a publisher
+file, then `generic.conf`. That match picks the container's starting **category**. The owner can change it
+on the setup page, and the owner's choice always wins. Updates to these files never overwrite it.
+
+The image carries a copy of this folder, so the first start works without the internet.
+
+## Categories
+
+| Category | What is kept | For |
+| --- | --- | --- |
+| `keep-all` | template, settings folder, and the app's own data folder | things you cannot get back: password vaults, recipe books, home automation |
+| `settings-only` | template and settings folder; the app's own database backups where it makes them | most containers |
+| `rebuild-only` | template only; the container is made again from it | tools with nothing worth keeping |
+| `skip` | nothing | tests and leftovers |
+
+## Watch
+
+Each container also gets a starting watch choice:
+
+| Watch | What is checked |
+| --- | --- |
+| `off` | nothing |
+| `up` | the container is running and not restarting over and over (read from Docker's own folder, no login) |
+| `service` | `up`, plus the app's own health (the `health` key says how), with no login or a key it already keeps in a file |
+
+Scripts are watched by their last run: did it run on time, and did it finish without an error.
+
+Folders that several containers share (media, downloads, a sync folder) are not decided here. The setup page
+lists each of them once.
+
+## Files
+
+```
+containers/
+  generic.conf              # used when nothing else matches
+  publishers/<name>.conf    # how one image publisher lays things out (linuxserver, binhex, hotio)
+  apps/<name>.conf          # one app, any publisher
+  AI-RULES.md               # how the helper's AI sorts a container or script with no file here
+```
+
+## Keys (one `key = value` per line, `#` starts a note)
+
+| Key | Meaning |
+| --- | --- |
+| `name` | the app's name as people know it |
+| `match` | words found in the image name (comma separated). The longest matching word wins. |
+| `publisher` | publishers only: image prefixes, e.g. `lscr.io/linuxserver/, linuxserver/` |
+| `category` | the starting category (see above) |
+| `watch` | the starting watch choice: `off`, `up` (is it running) or `service` (is the app itself healthy) |
+| `health` | for `service`: what is checked, in plain words |
+| `settings` | the folder inside the container that holds its settings. Default `/config`. |
+| `skip` | inside the settings folder: names not worth copying (logs, caches, thumbnails), comma separated, `*` allowed |
+| `own-backups` | inside the settings folder: where the app writes its own backups |
+| `own-backups-when` | when the app makes them (e.g. `every 7 days`, `only when you click Backup`) |
+| `live-db` | database files that must never be copied while the app runs, comma separated, `*` allowed |
+| `encrypt` | `always` when the settings hold passwords, keys or tokens in plain text |
+| `restore` | how it comes back, in plain words |
+| `key-file`, `port` | where the app keeps its API key (a file in the settings folder), and its usual port |
+| `note` | anything else worth knowing, one line |
+| `source` | the official page these facts come from |
+| `checked` | the date someone last compared this file with that page |
+
+## Adding one (pull request)
+
+1. Facts from the app's own documentation only, with `source` and `checked` filled in.
+2. Nothing from your own setup: no names, addresses or paths of yours.
+3. When unsure, pick the safer category (`settings-only` over `rebuild-only`).

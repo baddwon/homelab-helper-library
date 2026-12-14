@@ -9,4 +9,5 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - run: bash .github/check-containers.sh
       - run: bash .github/check-sources.sh

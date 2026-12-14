@@ -18,6 +18,7 @@ docs, and you always read the owner's current version.
 | `runtime/` | what runs the apps | Docker |
 | `publisher/` | who builds the container images | LinuxServer.io, hotio, binhex |
 | `app/` | one app with its own docs | Gluetun |
+| `containers/` | how the helper treats each container it recognises: what to keep, what to watch, how it comes back; plus the AI rules for ones it doesn't | Plex, Sonarr, Vaultwarden |
 | `guides/` | the project's own short rules per platform (not pulled from anywhere) | Unraid, Proxmox, TrueNAS, Linux + Docker, Synology |
 
 ## A `.source` file
