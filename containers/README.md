@@ -68,6 +68,23 @@ containers/
 | `source` | the official page these facts come from |
 | `checked` | the date someone last compared this file with that page |
 
+## Check scripts (`containers/checks/`)
+
+A profile's `check = <name> | script <file>.sh` runs a script from `containers/checks/`, for what a single page
+or API call can't tell (Syncthing: every folder and device). Same rules as device scripts: read-only (GET
+requests only), settings from variables, any key read from a file, `DRY_RUN=1` shows what it would do, one
+`ok|warn|fail <check> <message>` line per result, exit 0 (all fine), 1 (something failed) or 2 (it could not
+run). The helper gives every check script `URL` (the container's address and the profile's port) and, when the
+profile names a key file, `KEY_FILE` (that file in the settings folder). Your own scripts in `/config/checks/`
+get the same.
+
+## How the helper talks to each container
+
+Plainest way first: `running` needs nothing (Docker's own folder, read-only); `http` needs nothing (a page with
+no login); `api` uses the key the app already keeps in its settings folder, so there is nothing to set up, and
+`key-power` says in plain words what that key could do if it leaked (most apps have no read-only key, so the
+helper only ever reads with it).
+
 ## Folders outside the settings folder
 
 The helper sorts every other folder a container maps:
