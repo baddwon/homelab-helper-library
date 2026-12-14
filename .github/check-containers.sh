@@ -2,7 +2,7 @@
 # check-containers.sh: every containers/*.conf uses only known keys and allowed values.
 set -u
 fail=0
-keys=" name match publisher category watch health settings skip own-backups own-backups-when live-db encrypt restore key-file port note source checked "
+keys=" name match publisher category watch health settings skip own-backups own-backups-when live-db encrypt restore key-file port other-folders note source checked "
 bad() { echo "FAIL $1: $2"; fail=1; }
 for f in containers/generic.conf containers/apps/*.conf containers/publishers/*.conf; do
   get() { sed -n "s/^$1 *= *//p" "$f" | head -1; }

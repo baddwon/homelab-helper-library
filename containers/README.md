@@ -60,10 +60,19 @@ containers/
 | `live-db` | database files that must never be copied while the app runs, comma separated, `*` allowed |
 | `encrypt` | `always` when the settings hold passwords, keys or tokens in plain text |
 | `restore` | how it comes back, in plain words |
+| `other-folders` | `access-only` when the other folders it maps only let it reach files (a file manager, a sync tool), so they are not its data and are not asked about under it |
 | `key-file`, `port` | where the app keeps its API key (a file in the settings folder), and its usual port |
 | `note` | anything else worth knowing, one line |
 | `source` | the official page these facts come from |
 | `checked` | the date someone last compared this file with that page |
+
+## Folders outside the settings folder
+
+The helper sorts every other folder a container maps:
+
+- **Its own folder**: named after the container or app, mapped to a `backup`/`backups` path inside it, or where the app writes its own backups. It goes with the container (kept when Keep is *Keep it all* or *Settings only*) and is not asked about again.
+- **Access only**: the profile says `other-folders = access-only`. Not the container's data.
+- **Shared data** (media, downloads, sync folders): listed once under "Folders containers share", with a first guess.
 
 ## Adding one (pull request)
 
