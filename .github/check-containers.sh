@@ -30,9 +30,9 @@ for f in containers/generic.conf containers/apps/*.conf containers/publishers/*.
   [[ "$(get settings)" == "" || "$(get settings)" == /* ]] || bad "$f" "settings must start with /"
   # Checks: "<label> | <how>"; how = running | http <path> | api <path> key=<file>:<field> | script <file>.
   while IFS= read -r c; do
-    [[ "$c" =~ ^[^|]+\ \|\ (running|http\ /[^ ]*( port=[0-9]+)?|api\ /[^ ]*( port=[0-9]+)?\ key=[^ :]+:[A-Za-z_]+|script\ [a-z0-9._/-]+\.sh)$ ]] || bad "$f" "check not understood: $c"
+    [[ "$c" =~ ^[^|]+\ \|\ (running|http\ /[^ ]*( port=[0-9]+)?|api\ /[^ ]*( port=[0-9]+)?\ key=[^ :]+:[A-Za-z_]+|script\ [a-z0-9._/-]+\.sh)(\ \|\ [^|]+)?$ ]] || bad "$f" "check not understood: $c"
   done < <(sed -n 's/^check *= *//p' "$f")
-  while IFS= read -r sc; do [[ -f "containers/checks/$sc" ]] || bad "$f" "check script containers/checks/$sc is missing"; done < <(sed -n 's/^check *= *[^|]*| *script *//p' "$f")
+  while IFS= read -r sc; do [[ -f "containers/checks/$sc" ]] || bad "$f" "check script containers/checks/$sc is missing"; done < <(sed -n 's/^check *= *[^|]*| *script *\([^ |]*\).*/\1/p' "$f")
   [[ -z "$(sed -n 's/^check *=.* key=.*/x/p' "$f")" || -n "$(get key-power)" ]] || bad "$f" "API checks need key-power: what the key could do, in plain words"
   [[ "$f" != */apps/* ]] || grep -q '^check *= *Container running | running$' "$f" || bad "$f" "first check should be: Container running | running"
   [[ $fail -eq 0 ]] && echo "ok   $f"

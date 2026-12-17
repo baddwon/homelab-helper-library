@@ -17,6 +17,7 @@ Homelab Helper does not replace them. It finds them, reads what they already cov
 | `covers` | in plain words, what counts as covered |
 | `ask` | the question for the owner when nothing can be read |
 | `watch` | how the tool itself is (or later will be) watched |
+| `max-age` | how old the newest copy in its destination may be before it counts as late (`8d`, `36h`) |
 | `note` | anything worth knowing |
 | `source`, `checked` | the official page, and when this file was last compared with it |
 

@@ -2,7 +2,7 @@
 # check-tools.sh: every tools/*.conf uses known keys and a reads-kind the helper understands.
 set -u
 fail=0
-keys=" name kind match plugin script-words reads reads-kind covers ask watch note source checked "
+keys=" name kind match plugin max-age script-words reads reads-kind covers ask watch note source checked "
 kinds=" syncthing-xml backrest-json borgmatic-yaml duplicacy-json appdata-backup-json script ask "
 bad() { echo "FAIL $1: $2"; fail=1; }
 for f in tools/*.conf; do
