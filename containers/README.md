@@ -68,7 +68,7 @@ containers/
 | `encrypt` | `always` when the settings hold passwords, keys or tokens in plain text |
 | `restore` | how it comes back, in plain words |
 | `data` | other folders inside the container that are its own data (e.g. `/var/lib/crowdsec/data`), comma separated; kept with it like the settings folder |
-| `check` | one line per thing watched: `<plain name> \| <how>`. How: `running` (container up, not restarting over and over), `http <path> [port=N]` (a no-login page answers), `api <path> [port=N] key=<file>:<field>` (read-only call with the key the app keeps in that file in its settings folder; `{key}` in the path puts it there, otherwise it is sent as the `X-Api-Key` header), `script <file>.sh` (a script shipped next to the profile; same rules as device scripts). The port is the profile's `port` unless given. An optional third part, `\| <exactly what it checks>`, is the hover text on the setup page; without it the helper writes one from the check itself. |
+| `check` | one line per thing watched: `<plain name> \| <how>`. How: `running` (container up, not restarting over and over), `http <path> [port=N]` (a no-login page answers), `api <path> [port=N] key=<file>:<field>` (read-only call with the key the app keeps in that file in its settings folder; `{key}` in the path puts it there, otherwise it is sent as the `X-Api-Key` header), `script <file>.sh [option=value ...]` (a script from `containers/checks/`; its options reach it as `HH_OPTIONS`), `newest <folder> max-age=<time>` (the newest file there is young enough). The port is the profile's `port` unless given. Any kind may end with how it is watched, for the app as most people run it: `every=<time>` (how often, e.g. `10m`), `confirm=<n>` (failed reads in a row before an alert, default 2), `level=urgent|problem|notice` (default problem; backup age checks default to urgent) and `startup=<time>` (quiet time after the container starts, default 5m). The server's own `/config/checks/timing.conf` and the owner's choices win over these. An optional third part, `\| <exactly what it checks>`, is the hover text on the setup page; without it the helper writes one from the check itself. |
 | `other-folders` | `access-only` when the other folders it maps only let it reach files (a file manager, a sync tool), so they are not its data and are not asked about under it |
 | `key-file`, `port` | where the app keeps its API key (a file in the settings folder), and its usual port |
 | `note` | anything else worth knowing, one line |
@@ -83,8 +83,8 @@ requests only), settings from variables, any key read from a file, `DRY_RUN=1` s
 `ok|warn|fail <check> <message>` line per result, exit 0 (all fine), 1 (something failed) or 2 (it could not
 run). The helper gives every check script `URL` (the container's address and the profile's port) and, when the
 profile names a key file, `KEY_FILE` (that file in the settings folder). Your own scripts in `/config/checks/`
-get the same. A check that learns what is normal also gets `STATE_DIR`, a folder only it writes to
-(`/config/state/<row>/`), where it keeps what it learned as plain JSON.
+get the same, plus `HH_NAME`, `HH_ADDRESS`, `HH_PORT`, `HH_APPDATA` (its settings folder, read-only) and `HH_KEY_FILE`. Optional first lines `# every = 10m` and `# time-limit = 60s` set its pace (default 5 minutes) and how long it may run (default 30 seconds). A check that learns what is normal also gets `STATE_DIR`, a folder only it writes to
+(`/config/state/<row>-<check>/`), where it keeps what it learned as plain JSON.
 
 ## How the helper talks to each container
 

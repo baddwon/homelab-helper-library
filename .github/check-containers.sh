@@ -30,7 +30,9 @@ for f in containers/generic.conf containers/apps/*.conf containers/publishers/*.
   [[ "$(get settings)" == "" || "$(get settings)" == /* ]] || bad "$f" "settings must start with /"
   # Checks: "<label> | <how>"; how = running | http <path> | api <path> key=<file>:<field> | script <file>.
   while IFS= read -r c; do
-    [[ "$c" =~ ^[^|]+\ \|\ (running|http\ /[^ ]*( port=[0-9]+)?|api\ /[^ ]*( port=[0-9]+)?\ key=[^ :]+:[A-Za-z_]+|script\ [a-z0-9._/-]+\.sh)(\ \|\ [^|]+)?$ ]] || bad "$f" "check not understood: $c"
+    # Timing and level options may follow any kind (every=, confirm=, level=, startup=); a script may take its own options.
+    o='( (every=[0-9]+[smhd]?|confirm=[1-9][0-9]?|level=(urgent|problem|notice)|startup=[0-9]+[smhd]?))*'
+    [[ "$c" =~ ^[^|]+\ \|\ (running|http\ /[^ ]*( port=[0-9]+)?( body=[^ |]+)?|api\ /[^ ]*( port=[0-9]+)?\ key=[^ :]+:[A-Za-z_]+|script\ [a-z0-9._/-]+\.sh( [a-z-]+=[^ |]+)*|newest\ /[^ |]+\ max-age=[0-9]+[smhd]?)$o(\ \|\ [^|]+)?$ ]] || bad "$f" "check not understood: $c"
   done < <(sed -n 's/^check *= *//p' "$f")
   while IFS= read -r sc; do [[ -f "containers/checks/$sc" ]] || bad "$f" "check script containers/checks/$sc is missing"; done < <(sed -n 's/^check *= *[^|]*| *script *\([^ |]*\).*/\1/p' "$f")
   [[ -z "$(sed -n 's/^check *=.* key=.*/x/p' "$f")" || -n "$(get key-power)" ]] || bad "$f" "API checks need key-power: what the key could do, in plain words"

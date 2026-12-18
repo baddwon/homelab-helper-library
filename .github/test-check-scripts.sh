@@ -1,0 +1,49 @@
+#!/bin/bash
+# test-check-scripts.sh: arr-health.sh and qbittorrent-status.sh against a made-up app. Every name and key is made up.
+set -u
+T=$(mktemp -d); PORT=$((20000 + RANDOM % 20000)); pass=0 fail=0
+ok() { if eval "$2"; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL: $1"; fi; }
+cat > "$T/app.py" <<'PY'
+import http.server, json, os, sys
+d = sys.argv[2]
+def mode(): return open(os.path.join(d, "mode")).read().strip() if os.path.exists(os.path.join(d, "mode")) else "good"
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def send(self, code, obj):
+        self.send_response(code); self.end_headers(); self.wfile.write(json.dumps(obj).encode())
+    def do_GET(self):
+        m = mode()
+        if self.path == "/api/v3/health":
+            if self.headers.get("X-Api-Key") != "madeupkey12345678": return self.send(401, {})
+            items = [{"type": "warning", "message": "an update is ready"}]
+            if m == "bad": items.append({"type": "error", "message": "Download client is unavailable"})
+            if m == "removed": items.append({"type": "error", "message": "Series removed from the listing site"})
+            return self.send(200, items)
+        if self.path == "/api/v2/transfer/info":
+            if m == "locked": return self.send(403, {})
+            st = "disconnected" if m == "bad" else "connected"
+            return self.send(200, {"connection_status": st, "dht_nodes": 0 if m == "nodht" else 312})
+        if self.path == "/api/v2/app/preferences": return self.send(200, {"dht": True})
+        self.send(404, {})
+http.server.HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+PY
+python3 "$T/app.py" "$PORT" "$T" & P=$!; trap 'kill $P; rm -rf "$T"' EXIT
+for _ in $(seq 20); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 0.2; done
+echo '<Config><ApiKey>madeupkey12345678</ApiKey></Config>' > "$T/config.xml"
+arr() { env -i PATH="$PATH" URL="http://127.0.0.1:$PORT" KEY_FILE="$T/config.xml" HH_OPTIONS="$*" bash containers/checks/arr-health.sh; }
+qb() { env -i PATH="$PATH" URL="http://127.0.0.1:$PORT" bash containers/checks/qbittorrent-status.sh; }
+ok "health: clear"                  'arr | grep -q "^ok health no errors in its own health list (1 warning"'
+echo bad > "$T/mode"
+ok "health: an error fails"         '! arr >/dev/null && arr | grep -q "^fail health its own health list says: Download client is unavailable"'
+echo removed > "$T/mode"
+ok "health: ignore= leaves it out"  'arr "ignore=removed%20from%20the%20listing" | grep -q "^ok health"'
+echo '<Config><ApiKey>wrongkey123456789</ApiKey></Config>' > "$T/config.xml"
+ok "health: wrong key"              'arr | grep -q "refused the API key"'
+ok "health: key never printed"      '! arr | grep -q "key12345678"'
+echo good > "$T/mode"
+ok "qbit: connected"                'qb | grep -q "^ok status connected, 312 DHT nodes"'
+echo bad > "$T/mode";    ok "qbit: disconnected"   '! qb >/dev/null && qb | grep -q "disconnected"'
+echo nodht > "$T/mode";  ok "qbit: no DHT nodes"   'qb | grep -q "no DHT nodes"'
+echo locked > "$T/mode"; ok "qbit: needs bypass"   'qb | grep -q "Bypass authentication"'
+echo "check script tests: $pass passed, $fail failed"
+((fail == 0))
