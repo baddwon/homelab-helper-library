@@ -3,7 +3,7 @@
 set -u
 fail=0
 bad() { echo "FAIL $1: $2"; fail=1; }
-keys=" name kind match access how-to vars example script keep encrypt restore note source checked "
+keys=" name kind match access how-to vars example script reads read-only keep encrypt restore note source checked "
 for dir in devices/*/; do
   p="$dir/profile.conf"
   [[ -f "$p" ]] || { bad "$dir" "no profile.conf"; continue; }
@@ -15,6 +15,8 @@ for dir in devices/*/; do
   done < "$p"
   for k in name kind access vars example source checked; do [[ -n "$(get $k | head -1)" ]] || bad "$p" "missing $k"; done
   [[ " ssh-key account token none " == *" $(get access) "* ]] || bad "$p" "access must be ssh-key, account, token or none"
+  ro=$(get read-only | head -1); [[ -z "$ro" || "$ro" =~ ^(enforced|partly|none|depends\ on\ the\ role)\ \|\ . ]] || bad "$p" "read-only must start with enforced, partly, none or depends on the role, then | why"
+  while IFS= read -r r; do [[ "$r" =~ ^(networks\ and\ VLANs|firewall\ rules|port\ forwards|devices)\ \|\ . ]] || bad "$p" "reads must be networks and VLANs, firewall rules, port forwards or devices, then | how: $r"; done < <(get reads)
   [[ -f "$dir/../../$(get how-to)" || -z "$(get how-to)" ]] || bad "$p" "how-to $(get how-to) does not exist"
   example=$(get example | head -1)
   # Example values must be made up: documentation addresses only.
