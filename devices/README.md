@@ -22,6 +22,8 @@ Folders are named `<vendor>-<product family>`. A typical profile has:
 | `vars` | the variables its scripts use |
 | `example` | made-up example values (also used by CI) |
 | `script` | `file \| what it does \| how often`, one line per script |
+| `reads` | for routers and firewalls: what the network step can read, one line each: `networks and VLANs`, `firewall rules`, `port forwards` or `devices`, then `\|` and how (or "not readable") |
+| `read-only` | how sure the read-only promise is: `enforced` (the device refuses changes), `partly` (some access could change things; the helper only reads), `none`, or `depends on the role`, then `\|` why |
 | `keep`, `encrypt`, `restore` | what is kept, whether copies are encrypted, and how it comes back |
 | `note`, `source`, `checked` | anything worth knowing, the official page, the date checked |
 
