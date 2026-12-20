@@ -33,6 +33,7 @@ echo '<Config><ApiKey>madeupkey12345678</ApiKey></Config>' > "$T/config.xml"
 arr() { env -i PATH="$PATH" URL="http://127.0.0.1:$PORT" KEY_FILE="$T/config.xml" HH_OPTIONS="$*" bash containers/checks/arr-health.sh; }
 qb() { env -i PATH="$PATH" URL="http://127.0.0.1:$PORT" bash containers/checks/qbittorrent-status.sh; }
 ok "health: clear"                  'arr | grep -q "^ok health no errors in its own health list (1 warning"'
+ok "health: no key file is can't check" 'out=$(env -i PATH="$PATH" URL="http://127.0.0.1:$PORT" bash containers/checks/arr-health.sh); [[ $? == 2 ]] && grep -q "^cant health KEY_FILE is not set" <<< "$out"'
 echo bad > "$T/mode"
 ok "health: an error fails"         '! arr >/dev/null && arr | grep -q "^fail health its own health list says: Download client is unavailable"'
 echo removed > "$T/mode"
