@@ -7,6 +7,8 @@ computer (today that means Ollama). Nothing here is sent anywhere else.
 | --- | --- |
 | `RULES.md` | The common rules. Every AI job gets these first (rule A1). |
 | `guides/` | Short knowledge cards. The helper adds the ones that fit the question, so the AI answers from facts instead of guessing. |
+| `jobs/` | One rules file per job (rule A2): what the AI is given, what it must answer, how the helper checks it. |
+| `tests/` | Examples with known right answers for each job (rule A5). |
 | `../containers/AI-RULES.md` | The rules for the first job: sorting a container or script that has no profile. |
 
 A question is built in this order: the common rules, then the job's rules, then the guides that fit, then
