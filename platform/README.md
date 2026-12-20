@@ -25,6 +25,8 @@ The owner can name the platform in `helper.conf` (`PLATFORM=`), and that always 
 | `template` | where a container's template lives (`{name}` = container name), or `compose-label` (read from Compose's labels) |
 | `scripts` * | `<reader> <path>`: scheduled scripts. Readers: `user-scripts` (a folder per script, holding `script` and a `name` file), `cron-system` (lines with a user field: /etc/crontab, /etc/cron.d), `cron-user` (per-user crontabs), `systemd-timers` (`.timer` + `.service` files) |
 | `addons`, `addon-word` | add-on files (`*` = the add-on's name), and what the platform calls them |
+| `notify-agents` | folder holding the platform's own notification senders that are turned on, one file per service (`<Service>.sh`); only file names are read |
+| `vms` | `<reader> <settings folder> <run folder> <settings folder on the host>`: virtual machines. Reader: `libvirt` (one XML file per VM; only name, CPUs, memory, disks and passed-through devices are read; `<name>.pid` in the run folder while it runs) |
 | `gateway` | `<reader> <file> <key>`: the router's address |
 | `system-keep` | `<path> \| what it is`: the platform's own settings to keep for a rebuild |
 | `backup-default` | the usual Backup folder for the install template |
