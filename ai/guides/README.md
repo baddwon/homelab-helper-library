@@ -19,6 +19,7 @@ For one app's own facts (folders, databases, ports, restore), its profile in `..
 | `backup-ideas.md` | backups, gaps, "am I safe if this disk dies" |
 | `checks-and-alerts.md` | a failed check, an alert, "why is this red" |
 | `your-own-ai.md` | finding, setting up or fixing the owner's local AI |
+| `getting-good-answers.md` | tips and how-tos for asking, answering, picking a model, and testing the AI by hand |
 | `apps-media.md` | media servers, the *arr apps, download clients, requests |
 | `apps-home.md` | home automation, cameras, the message broker |
 | `apps-network.md` | the front door (web proxy), VPN, DNS name, attack blocking, time, the router |
