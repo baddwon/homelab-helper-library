@@ -12,8 +12,8 @@
 # Output: "ok|fail health <message>". Warnings in the list are shown as ok lines, never as problems.
 # Exit 1 when it finds errors, 2 when it cannot run.
 set -u
-for v in URL KEY_FILE; do [[ -n "${!v:-}" ]] || { echo "fail health $v is not set"; exit 2; }; done
-[[ "$URL" =~ ^https?://[A-Za-z0-9.:_-]+(/[A-Za-z0-9._/-]*)?$ ]] || { echo "fail health URL must look like http://<address>:<port>"; exit 2; }
+for v in URL KEY_FILE; do [[ -n "${!v:-}" ]] || { echo "cant health $v is not set"; exit 2; }; done
+[[ "$URL" =~ ^https?://[A-Za-z0-9.:_-]+(/[A-Za-z0-9._/-]*)?$ ]] || { echo "cant health URL must look like http://<address>:<port>"; exit 2; }
 URL=${URL%/}
 ver=v3 ignore=""
 for o in ${HH_OPTIONS:-}; do case "$o" in version=v1|version=v3) ver=${o#version=} ;; ignore=*) ignore=${o#ignore=}; ignore=${ignore//%20/ } ;; esac; done
@@ -22,11 +22,11 @@ if [[ "${DRY_RUN:-0}" == 1 ]]; then
     echo "ok health dry run: would GET $URL/api/$ver/health and list its errors${ignore:+, leaving out: $ignore}"
     exit 0
 fi
-for t in jq curl; do command -v "$t" >/dev/null || { echo "fail health $t is needed"; exit 2; }; done
-[[ -r "$KEY_FILE" ]] || { echo "fail health cannot read KEY_FILE"; exit 2; }
+for t in jq curl; do command -v "$t" >/dev/null || { echo "cant health $t is needed"; exit 2; }; done
+[[ -r "$KEY_FILE" ]] || { echo "cant health cannot read KEY_FILE"; exit 2; }
 key=$(sed -n 's:.*<ApiKey>\([^<]*\)</ApiKey>.*:\1:p' "$KEY_FILE" | head -1)
 [[ -n "$key" ]] || key=$(head -c 200 "$KEY_FILE" | tr -d ' \r\n')
-[[ "$key" =~ ^[A-Za-z0-9]{8,}$ ]] || { echo "fail health no API key found in KEY_FILE"; exit 2; }
+[[ "$key" =~ ^[A-Za-z0-9]{8,}$ ]] || { echo "cant health no API key found in KEY_FILE"; exit 2; }
 body=$(printf 'url = "%s/api/%s/health"\nheader = "X-Api-Key: %s"\n' "$URL" "$ver" "$key" | curl -s --connect-timeout 5 --max-time 15 -w '\n%{http_code}' --config - 2>/dev/null)
 key=""
 code=${body##*$'\n'}; body=${body%$'\n'*}

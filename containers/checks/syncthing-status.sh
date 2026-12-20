@@ -22,11 +22,11 @@
 # Output: one line per folder, "ok|warn|fail <check> <message>". Exit 1 when any check fails, 2 when it cannot run.
 set -u
 for v in URL KEY_FILE; do
-    [[ -n "${!v:-}" ]] || { echo "fail syncthing $v is not set"; exit 2; }
+    [[ -n "${!v:-}" ]] || { echo "cant syncthing $v is not set"; exit 2; }
 done
-[[ "$URL" =~ ^https?://[A-Za-z0-9.:_-]+(/[A-Za-z0-9._/-]*)?$ ]] || { echo "fail syncthing URL must look like http://<address>:8384"; exit 2; }
+[[ "$URL" =~ ^https?://[A-Za-z0-9.:_-]+(/[A-Za-z0-9._/-]*)?$ ]] || { echo "cant syncthing URL must look like http://<address>:8384"; exit 2; }
 URL=${URL%/}
-whole() { local v=${!1:-$2}; [[ "$v" =~ ^[0-9]+$ ]] || { echo "fail syncthing $1 must be a whole number"; exit 2; }; printf '%s' "$v"; }
+whole() { local v=${!1:-$2}; [[ "$v" =~ ^[0-9]+$ ]] || { echo "cant syncthing $1 must be a whole number"; exit 2; }; printf '%s' "$v"; }
 FACTOR=$(whole FACTOR 2) || exit 2; FLOOR=$(( $(whole FLOOR_HOURS 6) * 3600 )); START=$(( $(whole START_HOURS 72) * 3600 ))
 MIN_SAMPLES=$(whole MIN_SAMPLES 5) || exit 2; KEEP=$(whole KEEP_SAMPLES 30) || exit 2
 ERROR_AFTER=$(( $(whole ERROR_HOURS 6) * 3600 )); DOWN_AFTER=$(( $(whole DOWN_HOURS 1) * 3600 ))
@@ -39,11 +39,11 @@ if [[ "${DRY_RUN:-0}" == 1 ]]; then
     echo "ok syncthing dry run: would keep what it learns in ${STATE_DIR:-nowhere (STATE_DIR not set)}"
     exit 0
 fi
-for t in jq curl date awk; do command -v "$t" >/dev/null || { echo "fail syncthing $t is needed"; exit 2; }; done
-[[ -r "$KEY_FILE" ]] || { echo "fail syncthing cannot read KEY_FILE"; exit 2; }
+for t in jq curl date awk; do command -v "$t" >/dev/null || { echo "cant syncthing $t is needed"; exit 2; }; done
+[[ -r "$KEY_FILE" ]] || { echo "cant syncthing cannot read KEY_FILE"; exit 2; }
 key=$(sed -n 's:.*<apikey>\([^<]*\)</apikey>.*:\1:p' "$KEY_FILE" | head -1)
 [[ -n "$key" ]] || key=$(head -c 200 "$KEY_FILE" | tr -d ' \r\n')
-[[ "$key" =~ ^[A-Za-z0-9_-]{8,}$ ]] || { echo "fail syncthing no API key found in KEY_FILE"; exit 2; }
+[[ "$key" =~ ^[A-Za-z0-9_-]{8,}$ ]] || { echo "cant syncthing no API key found in KEY_FILE"; exit 2; }
 
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 umask 077
@@ -52,7 +52,7 @@ api() { curl -s --fail --connect-timeout 3 --max-time 15 -H @"$TMP/hdr" "$URL/re
 NOW=${NOW:-$(date +%s)}
 LEARN=""
 if [[ -n "${STATE_DIR:-}" ]]; then
-    mkdir -p "$STATE_DIR" || { echo "fail syncthing cannot write STATE_DIR"; exit 2; }
+    mkdir -p "$STATE_DIR" || { echo "cant syncthing cannot write STATE_DIR"; exit 2; }
     LEARN="$STATE_DIR/learned.json"
 fi
 if [[ -n "$LEARN" && -f "$LEARN" ]] && jq -e '.version == 1' "$LEARN" >/dev/null 2>&1; then cp "$LEARN" "$TMP/s"
