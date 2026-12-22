@@ -31,6 +31,7 @@ rules in `ai/RULES.md` and `containers/AI-RULES.md` to suggest answers that the 
 | Folder | Holds |
 | --- | --- |
 | `platform/` | one **platform profile** per operating system (where it keeps templates, scripts, settings), plus links to its docs |
+| `hardware/` | one **hardware profile** per server model or motherboard: drive bays, slots, memory limits |
 | `containers/` | one **container profile** per app, one per image publisher, and a generic fallback |
 | `tools/` | one profile per backup or sync tool: how to find it and read what it already covers |
 | `devices/` | one **device profile** per kind of device (switch, router, NAS...), with shared read-only scripts |
