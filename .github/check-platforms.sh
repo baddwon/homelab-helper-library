@@ -2,7 +2,7 @@
 # check-platforms.sh: every platform profile (platform/*.conf) uses known keys and readable values.
 set -u
 cd "$(dirname "$0")/.." || exit 2
-known="name order recognise fact folder same-place appdata-guess data-folders share-depth shares-root template scripts addons addon-word notify-agents vms gateway system-keep backup-default install source checked"
+known="name order recognise fact folder same-place appdata-guess data-folders share-depth shares-root template scripts addons addon-word notify-agents vms gateway system-keep collect stock history-skip backup-default install source checked"
 bad=0
 err() { echo "platform/$1: $2"; bad=1; }
 for f in platform/*.conf; do
@@ -21,6 +21,9 @@ for f in platform/*.conf; do
             template) [[ "$v" == compose-label || "$v" == /* ]] || err "$b" "template must be a path or compose-label" ;;
             same-place) [[ "$v" == *" -> "* ]] || err "$b" "same-place must be '<regex> -> <replacement>'" ;;
             gateway) [[ "$v" =~ ^(ini|file)\ / ]] || err "$b" "gateway must be '<reader> /file [key]'" ;;
+            collect) for c in $v; do [[ -f "collect/$c.sh" ]] || err "$b" "collect names a script that is not there: collect/$c.sh"; done ;;
+            stock) [[ -d "${v#/}" ]] || err "$b" "stock must be a folder in the library: $v" ;;
+            history-skip) [[ "$v" =~ ^[a-z-]+:[a-z0-9_.*-]+(\ [a-z-]+:[a-z0-9_.*-]+)*$ ]] || err "$b" "history-skip must be 'area:key ...': $v" ;;
             source) [[ "$v" == https://* ]] || err "$b" "source must be an https link" ;;
             checked) [[ "$v" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || err "$b" "checked must be a date" ;;
         esac
