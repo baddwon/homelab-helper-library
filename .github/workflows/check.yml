@@ -13,5 +13,6 @@ jobs:
       - run: bash .github/check-tools.sh
       - run: bash .github/check-devices.sh
       - run: bash .github/check-platforms.sh
+      - run: bash .github/check-collect.sh
       - run: bash .github/test-check-scripts.sh
       - run: bash .github/check-sources.sh
