@@ -16,8 +16,10 @@ public so anyone can read exactly what runs. What they find on a server stays pr
 ## Rules for every collector
 1. Read only. No writing to files, no deleting, no starting or stopping anything, no network. `.github/check-collect.sh`
    refuses the commands that could, and runs every script against a made-up host to prove nothing there changed.
-2. Print chosen fields, never whole files. Variable names, never their values. Never open password, shadow, key,
-   WireGuard or licence files: list their names at most.
+2. Print chosen fields, never whole files. A setting's value is printed only when it does not look secret (a name
+   with KEY, TOKEN, PASS and the like, a login inside an address, or a long code shows as "(value hidden)"); a
+   rebuild needs the plain ones, such as PUID or TZ. Never open password, shadow, key, WireGuard or licence files:
+   list their names at most.
 3. Serial numbers, UUIDs and asset tags are never printed. A disk's id appears only as a short one-way fingerprint.
 4. Values that change on their own (temperatures, uptime, free space) are left out: they would fill the history.
 5. A header says what it reads (`# Reads:`) and when it was last checked against a real system (`Checked on:`).
