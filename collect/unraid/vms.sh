@@ -24,7 +24,7 @@ for x in "$HOST"/libvirt/qemu/*.xml; do
     tr '\n' ' ' < "$x" | tr "'" '"' | sed 's/</\n</g' | awk '
         function attr(a,   r) { r = ""; if (match($0, " " a "=\"[^\"]*")) { r = substr($0, RSTART + length(a) + 3, RLENGTH - length(a) - 3) } return r }
         /^<name>/ && !named { v = $0; sub(/^<name>/, "", v); sub(/ *$/, "", v); print "name = " v; named = 1 }
-        /^<memory/ { u = attr("unit"); v = $0; sub(/^<memory[^>]*>/, "", v); sub(/ .*/, "", v); print "memory = " v " " (u == "" ? "KiB" : u) }
+        /^<memory[ >]/ { u = attr("unit"); v = $0; sub(/^<memory[^>]*>/, "", v); sub(/ .*/, "", v); print "memory = " v " " (u == "" ? "KiB" : u) }
         /^<vcpu[ >]/ { v = $0; sub(/^<vcpu[^>]*>/, "", v); sub(/ .*/, "", v); print "cpus = " v }
         /^<type / { print "machine = " attr("machine") }
         /^<disk / { indisk = 1; dev = attr("device"); src = ""; fmt = ""; tgt = ""; bus = "" }
@@ -94,6 +94,6 @@ if [ -r "$HOST/boot/grub/grub.cfg" ]; then
 fi
 for m in "$HOST"/boot/config/modprobe.d/*.conf; do
     [ -r "$m" ] || continue
-    tr -d '\r' < "$m" | grep -v '^[[:space:]]*#' | grep . | head -n 20 | while IFS= read -r line; do kv module-option "${m##*/}: $line"; done
+    tr -d '\r' < "$m" | grep -v '^[[:space:]]*#' | grep . | head -n 20 | while IFS= read -r line; do kv module-option "${m##*/}: $(printf '%s\n' "$line" | hideargs)"; done
 done
 exit 0

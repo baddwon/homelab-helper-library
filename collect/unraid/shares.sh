@@ -28,7 +28,7 @@ if [ -r "$HOST/boot/config/smb-extra.conf" ]; then
         case $line in
             *=*) k=$(printf '%s' "${line%%=*}" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'); v=$(printf '%s' "${line#*=}" | sed 's/^[[:space:]]*//')
                  kv line "$k = $(value "$k" "$v")" ;;
-            *) kv line "$(printf '%s' "$line" | sed 's/^[[:space:]]*//')" ;;
+            *) kv line "$(printf '%s\n' "$line" | sed 's/^[[:space:]]*//' | hideargs)" ;;
         esac
     done
 fi

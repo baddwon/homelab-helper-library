@@ -36,8 +36,9 @@ for f in "$HOST"/boot/config/plugins/*/*.json; do
     p=${f%/*}; p=${p##*/}
     case $p in dynamix|dynamix.*|dockerMan|user.scripts) continue ;; esac
     sec "plugin-settings $p/${f##*/}"
-    jq -r --arg sre "$SECRET_RE" 'if type == "object" then to_entries[] | select(.value | type != "object" and type != "array")
-        | .key + " = " + (if (.key | ascii_upcase | test($sre)) then "(value hidden)" else (.value | tostring | gsub("[\r\n]"; " ")) end) else empty end' "$f" 2>/dev/null | head -n 100
+    jq -r 'if type == "object" then to_entries[] | select(.value | type != "object" and type != "array")
+        | .key + "\t" + (.value | tostring | gsub("[\r\n\t]"; " ")) else empty end' "$f" 2>/dev/null | head -n 100 |
+    while IFS="$(printf '\t')" read -r k v; do kv "$k" "$(value "$k" "$v")"; done
 done
 sec notification-agents
 for a in "$HOST"/boot/config/plugins/dynamix/notifications/agents/*.sh; do
