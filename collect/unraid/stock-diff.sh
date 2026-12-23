@@ -68,7 +68,7 @@ sec go-file
 if [ -r "$B/go" ]; then
     sgo=$(sed -n 's/^go-line *= *//p' "$base")
     tr -d '\r' < "$B/go" | grep -v '^[[:space:]]*#' | grep -v '^[[:space:]]*$' | while IFS= read -r line; do
-        printf '%s\n' "$sgo" | grep -qxF "$line" || kv added-line "$line"
+        printf '%s\n' "$sgo" | grep -qxF "$line" || kv added-line "$(printf '%s\n' "$line" | hideargs)"
     done
 fi
 
