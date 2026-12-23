@@ -39,7 +39,7 @@ for c in "$HOST"/containers/*/config.v2.json; do
         # a command line keeps only its first word when anything in it looks secret (lib.sh hideargs, the same rule)
         def hideargs: (map(tostring) | join(" ") | one) as $l
             | if ($l | secretname) or ($l | test("://[^/@ ]+@|(^| )-u +[^ ]+:|(^| )-p[^ -]|/bot[0-9]+:")) or ($l | longcode)
-              then (($l | split(" ") | .[0]) + " (arguments hidden)") else $l end;
+              then (($l | split(" ") | .[0]) | if test("://") then "(address hidden)" elif test("=") then sub("=.*"; "=") else . end) + " (arguments hidden)" else $l end;
         "\n[container " + ((.Name // "") | ltrimstr("/")) + "]",
         "id = " + $id,
         "image = " + (.Config.Image // "-"),
@@ -106,7 +106,7 @@ for t in "$HOST"/boot/config/plugins/dockerMan/templates-user/*.xml; do
     sec "template ${t##*/}"
     tr '\n\r' '  ' < "$t" | sed 's/</\n</g' | awk -v re="$SECRET_RE" -v plain="$PLAIN_RE" '
         function hargs(x,   u) { u = toupper(x); gsub(plain, " ", u)
-            if (u ~ re || x ~ /:\/\/[^\/@ ]+@/ || x ~ /(^| )-u +[^ ]+:/ || x ~ /(^| )-p[^ -]/ || x ~ /\/bot[0-9]+:/ || longc(x)) { sub(/[ \t].*/, "", x); return x " (arguments hidden)" }
+            if (u ~ re || x ~ /:\/\/[^\/@ ]+@/ || x ~ /(^| )-u +[^ ]+:/ || x ~ /(^| )-p[^ -]/ || x ~ /\/bot[0-9]+:/ || longc(x)) { sub(/^[ \t]+/, "", x); sub(/[ \t].*/, "", x); if (x ~ /:\/\//) x = "(address hidden)"; else if (x ~ /=/) sub(/=.*/, "=", x); return x " (arguments hidden)" }
             return x }
         # docker run options (ExtraParams): a secret-named option or -e NAME=value keeps its name with the value
         # hidden; if anything else still looks secret, only the first word is kept

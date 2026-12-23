@@ -40,7 +40,10 @@ hideargs() {
             return 0 }
         { u = toupper($0); gsub(plain, " ", u)
           if (u ~ re || $0 ~ /:\/\/[^\/@ ]+@/ || $0 ~ /(^| )-u +[^ ]+:/ || $0 ~ /(^| )-p[^ -]/ || $0 ~ /\/bot[0-9]+:/ || longcode($0)) {
-              f = $0; sub(/^[ \t]+/, "", f); sub(/[ \t].*/, "", f); print f " (arguments hidden)" }
+              f = $0; sub(/^[ \t]+/, "", f); sub(/[ \t].*/, "", f)
+              # the first word can be the secret itself: NAME=value keeps NAME, an address is hidden whole
+              if (f ~ /:\/\//) f = "(address hidden)"; else if (f ~ /=/) sub(/=.*/, "=", f)
+              print f " (arguments hidden)" }
           else print }'
 }
 # secretvalue VALUE: true when a value looks like a secret by itself: a login inside an address, or a long random
