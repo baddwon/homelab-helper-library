@@ -164,6 +164,26 @@ grep -q '^remote.user = backup$' "$out/unraid-plugins.txt" || err unraid/plugins
 grep -q '^from = https://example.com/example/example.plg$' "$out/unraid-plugins.txt" || err unraid/plugins "did not resolve the plugin's address"
 grep -q '^agent = Telegram$' "$out/unraid-plugins.txt" || err unraid/plugins "did not list the notification agent"
 grep -q '^file = docker-compose.yml$' "$out/unraid-plugins.txt" || err unraid/plugins "did not list the compose project"
+# Only the run folder mounted (no VM settings mount): the running VM's settings come from its status file
+R2=$T/runonly; mkdir -p "$R2/libvirt-run"
+cat > "$R2/libvirt-run/game.xml" <<'XML'
+<domstatus state='running' reason='booted' pid='4242'>
+  <monitor path='/var/lib/libvirt/qemu/domain-1-game/monitor.sock' type='unix'/>
+  <qemuCaps><flag name='kvm'/></qemuCaps>
+  <domain type='kvm' id='1'>
+    <name>Game VM</name>
+    <memory unit='KiB'>4194304</memory>
+    <vcpu placement='static'>4</vcpu>
+    <os><type arch='x86_64' machine='pc-q35-9.2'>hvm</type></os>
+    <devices><disk type='file' device='disk'><driver name='qemu' type='raw'/><source file='/mnt/user/domains/game/vdisk1.img'/><target dev='hdc' bus='virtio'/></disk>
+    <graphics type='vnc' port='5900' passwd='hunter2'/></devices>
+  </domain>
+</domstatus>
+XML
+env -i PATH="${COLLECT_PATH:-/usr/bin:/bin}" HOST="$R2" SYS="$S" PROC="$P" COLLECT="$PWD/collect" "${COLLECT_SH:-sh}" collect/unraid/vms.sh > "$out/vms-runonly.txt" 2>&1 || err unraid/vms "failed with only the run folder"
+grep -q '^name = Game VM$' "$out/vms-runonly.txt" && grep -q '^state = running$' "$out/vms-runonly.txt" && grep -q '^memory = 4194304 KiB$' "$out/vms-runonly.txt" \
+    && grep -q '^cpus = 4$' "$out/vms-runonly.txt" && ! grep -q hunter2 "$out/vms-runonly.txt" && ! grep -q '^autostart' "$out/vms-runonly.txt" \
+    || err unraid/vms "did not read a running VM from the run folder: $(head -5 "$out/vms-runonly.txt")"
 [[ ${KEEP_OUT:-} ]] && rm -rf "$KEEP_OUT" && cp -r "$T" "$KEEP_OUT"
 [[ $bad -eq 0 ]] && echo "collectors: $(ls collect/*/*.sh | wc -l) ok (read-only, no secrets printed)"
 exit $bad

@@ -1,27 +1,43 @@
 #!/bin/sh
 # vms.sh (Unraid, libvirt): each VM's settings: memory, CPUs, disks, passed-through devices, networks, autostart.
 # Reads: $HOST/libvirt/qemu/*.xml and autostart/ (the optional read-only mount of /etc/libvirt), and whether
-# $HOST/libvirt-run/<name>.pid exists (the optional mount of /var/run/libvirt/qemu: running or stopped). Never prints
+# $HOST/libvirt-run/<name>.pid exists (the optional mount of /var/run/libvirt/qemu: running or stopped). With only
+# the run folder mounted, the running VMs' settings from $HOST/libvirt-run/<name>.xml. Never prints
 # a display password (the passwd setting) and never opens the libvirt socket. Also $HOST/boot/config/vfio-pci.cfg
 # $HOST/boot/syslinux/syslinux.cfg or $HOST/boot/grub/grub.cfg, $HOST/boot/config/modprobe.d/*.conf (devices bound
 # for passthrough at boot, the kernel boot options, module options).
 # Checked on: libvirt domain XML format (https://libvirt.org/formatdomain.html), Unraid 7, 2026-12-22.
 . "$COLLECT/lib.sh"
-for x in "$HOST"/libvirt/qemu/*.xml; do
+# Without the settings mount (Unraid keeps /etc/libvirt in its own image, mounted only while the VM manager runs,
+# and private, so a "slave" mount of it can stop the container from starting), the run folder still has each
+# RUNNING VM's whole settings: libvirt keeps <name>.xml there, the settings inside a <domstatus> wrapper.
+fromrun=no
+set -- "$HOST"/libvirt/qemu/*.xml
+if [ ! -e "$1" ]; then fromrun=yes; set -- "$HOST"/libvirt-run/*.xml; fi
+for x in "$@"; do
     [ -r "$x" ] || continue
     n=${x##*/}; n=${n%.xml}
+    if [ "$fromrun" = yes ]; then
+        xml=$(tr '\n' ' ' < "$x" | sed -n 's:.*\(<domain[ >].*</domain>\).*:\1:p')
+        [ -n "$xml" ] || continue
+    else
+        xml=$(tr '\n' ' ' < "$x")
+    fi
     sec "vm $n"
     # libvirt names the pid file after the VM's own name, which can differ from the file's
-    vn=$(tr '\n' ' ' < "$x" | grep -o '<name>[^<]*</name>' | head -n 1 | sed 's:</*name>::g')
-    if [ -d "$HOST/libvirt-run" ]; then
+    vn=$(printf '%s\n' "$xml" | grep -o '<name>[^<]*</name>' | head -n 1 | sed 's:</*name>::g')
+    if [ "$fromrun" = yes ]; then kv state running; kv settings-from "the run folder (running VMs only)"
+    elif [ -d "$HOST/libvirt-run" ]; then
         if [ -n "$vn" ] && [ -e "$HOST/libvirt-run/$vn.pid" ]; then kv state running; else kv state stopped; fi
     fi
     # the autostart entry is a link to /etc/libvirt/..., which does not exist inside this container: the link is enough
-    a=$HOST/libvirt/qemu/autostart/${vn:-$n}.xml
-    if [ -e "$a" ] || [ -L "$a" ]; then kv autostart yes; else kv autostart no; fi
+    if [ "$fromrun" = no ]; then
+        a=$HOST/libvirt/qemu/autostart/${vn:-$n}.xml
+        if [ -e "$a" ] || [ -L "$a" ]; then kv autostart yes; else kv autostart no; fi
+    fi
     # One tag per line is enough for libvirt's own files; attributes are read by name.
     # libvirt writes attributes in single quotes, other tools in double: one kind for the reader below
-    tr '\n' ' ' < "$x" | tr "'" '"' | sed 's/</\n</g' | awk '
+    printf '%s\n' "$xml" | tr "'" '"' | sed 's/</\n</g' | awk '
         function attr(a,   r) { r = ""; if (match($0, " " a "=\"[^\"]*")) { r = substr($0, RSTART + length(a) + 3, RLENGTH - length(a) - 3) } return r }
         /^<name>/ && !named { v = $0; sub(/^<name>/, "", v); sub(/ *$/, "", v); print "name = " v; named = 1 }
         /^<memory[ >]/ { u = attr("unit"); v = $0; sub(/^<memory[^>]*>/, "", v); sub(/ .*/, "", v); print "memory = " v " " (u == "" ? "KiB" : u) }
