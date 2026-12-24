@@ -2,7 +2,7 @@
 # check-platforms.sh: every platform profile (platform/*.conf) uses known keys and readable values.
 set -u
 cd "$(dirname "$0")/.." || exit 2
-known="name order recognise fact folder same-place appdata-guess data-folders share-depth shares-root template scripts addons addon-word notify-agents vms gateway system-keep collect deep stock history-skip backup-default install source checked"
+known="name order recognise fact folder same-place appdata-guess data-folders share-depth shares-root template scripts addons addon-word notify-agents vms gateway system-keep system-skip remote-folders collect deep stock history-skip backup-default install source checked"
 bad=0
 err() { echo "platform/$1: $2"; bad=1; }
 for f in platform/*.conf; do
