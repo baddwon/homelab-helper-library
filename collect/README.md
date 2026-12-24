@@ -5,6 +5,10 @@ public so anyone can read exactly what runs. What they find on a server stays pr
 
 ## How they run
 - The platform profile (`platform/<system>.conf`) lists them on its `collect =` lines, in order.
+- Its `deep =` lines list the deep look's scripts (in `deep/` folders): slower, still read-only, run only when the owner
+  says the normal look missed something. Two need a tick box first: `DEEP_SHARES=yes` (walk the array shares, can
+  wake sleeping disks) and `DEEP_PROCESSES=yes` (the server's program list, needs `--pid=host`). `unraid/deep/cron`
+  needs the two optional cron mounts.
 - The helper runs each one inside its own container, as root with no extra rights, against read-only host folders.
   Each starts with an empty environment holding only: `HOST` (the host folders, `/host`), `SYS` (`/sys`),
   `PROC` (`/proc`), `COLLECT` (this folder), `STOCK` (the platform's stock baselines), `DMI` (the host's DMI tables,

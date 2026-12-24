@@ -58,6 +58,7 @@ containers/
 | `match` | words found in the image name (comma separated). The longest matching word wins. |
 | `publisher` | publishers only: image prefixes, e.g. `lscr.io/linuxserver/, linuxserver/` |
 | `category` | the starting category (see above) |
+| `group` | what kind of app it is, so the setup page can group containers: media, media management, downloads, indexers, requests, network, home automation, home, files, monitoring, security, ai, tools. Containers with no profile go under "Other" |
 | `watch` | the starting watch choice: `off`, `up` (is it running) or `service` (is the app itself healthy) |
 | `health` | for `service`: what is checked, in plain words |
 | `settings` | the folder inside the container that holds its settings. Default `/config`. |

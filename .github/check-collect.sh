@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.." || exit 2
 bad=0
 err() { echo "$1: $2"; bad=1; }
 deny='rm|rmdir|mv|cp|dd|tee|chmod|chown|chgrp|ln|mkdir|touch|truncate|install|mkfs[a-z.0-9]*|mount|umount|kill|pkill|killall|reboot|shutdown|poweroff|curl|wget|nc|ncat|ssh|scp|rsync|ftp|telnet|docker|virsh|systemctl|service|sudo|su|su-exec|eval|exec|crontab|sed -i|perl|python[0-9.]*|php|smartctl|dmidecode|hdparm|sgdisk|fdisk|parted|wipefs|mdcmd|emcmd'
-for f in collect/lib.sh collect/*/*.sh; do
+for f in collect/lib.sh collect/*/*.sh collect/*/deep/*.sh; do
     code=$(grep -v '^[[:space:]]*#' "$f")
     # a redirect into a file: to a variable or a path (only /dev/null is allowed). The real guard is the run itself:
     # read-only folders, and step 3 below.
@@ -106,18 +106,39 @@ printf '0x020000\n' > "$S/bus/pci/devices/0000:03:00.0/class"; printf '0x8086\n'
 printf 'WDC WD80EFAX\n' > "$S/block/sdb/device/model"; printf '15628053168\n' > "$S/block/sdb/size"; printf '1\n' > "$S/block/sdb/queue/rotational"
 printf '6.12.0-Unraid\n' > "$P/sys/kernel/osrelease"
 printf 'processor\t: 0\nmodel name\t: Made-up CPU\nphysical id\t: 0\ncore id\t: 0\n' > "$P/cpuinfo"; printf 'MemTotal:       65536000 kB\n' > "$P/meminfo"
+# Leftovers and the deep look: a template with no container, an unused image, an appdata folder and a plugin folder
+# nothing uses, a compose file, a backup tool's settings, a UD mount, an unassigned disk, a USB stick, cron folders
+# and the server's programs (the made-up /proc's first process is init, as with --pid=host).
+mkdir -p "$H/appdata/app" "$H/appdata/oldapp/stack" "$H/appdata/rclone" "$H/boot/config/plugins/gone.plugin" "$H/cron/cron.d" "$H/cron/crontabs" \
+    "$S/bus/usb/devices/1-1" "$S/bus/usb/devices/usb1" "$P/1" "$P/200" "$P/300" "$H/shares/media/scripts"
+printf '<?xml version="1.0"?>\n<Container version="2">\n  <Name>Old App</Name>\n  <Repository>example/old:2</Repository>\n</Container>\n' > "$H/boot/config/plugins/dockerMan/templates-user/my-Old App.xml"
+echo '{"Repositories":{"example/app":{"example/app:1.0":"sha256:0123456789abcdef","example/app@sha256:feedface":"sha256:0123456789abcdef"},"example/old":{"example/old:2":"sha256:00000000000000aa"}}}' > "$H/images/overlay2/repositories.json"
+printf 'name: oldstack\nservices:\n  web:\n    image: example/web:3\n    container_name: oldweb\n    environment:\n      - DB_PASSWORD=made-up-compose-secret\n  db:\n    image: "example/db:16"\n' > "$H/appdata/oldapp/stack/docker-compose.yml"
+printf '[remote]\ntype = s3\nsecret_access_key = made-up-rclone-secret\n' > "$H/appdata/rclone/rclone.conf"
+printf '#!/bin/sh\necho made-up-share-script-secret\n' > "$H/shares/media/scripts/tidy.sh"
+printf '[remote]\nip="192.0.2.9"\nuser="backup"\npass="made-up-ud-secret"\n["//nas/backup"]\nprotocol="SMB"\nip="192.0.2.9"\nuser="backup"\npass="made-up-ud-secret"\nmountpoint="/mnt/remotes/nas_backup"\n' > "$H/boot/config/plugins/unassigned.devices/samba_mount.cfg"
+printf '["dev1"]\nname="dev1"\ndevice="sdd"\nid="ST4000DM004_MADEUPSERIALUD1"\nsize="3907018532"\n' > "$H/emhttp/devs.ini"
+printf '0658\n' > "$S/bus/usb/devices/1-1/idVendor"; printf '0200\n' > "$S/bus/usb/devices/1-1/idProduct"; printf 'Sigma Designs\n' > "$S/bus/usb/devices/1-1/manufacturer"
+printf 'Z-Wave stick\n' > "$S/bus/usb/devices/1-1/product"; printf '02\n' > "$S/bus/usb/devices/1-1/bDeviceClass"; printf 'MADEUPUSBSERIAL\n' > "$S/bus/usb/devices/1-1/serial"
+printf '1d6b\n' > "$S/bus/usb/devices/usb1/idVendor"; printf '0002\n' > "$S/bus/usb/devices/usb1/idProduct"; printf '09\n' > "$S/bus/usb/devices/usb1/bDeviceClass"
+printf '0 3 * * * /boot/config/backup.sh --token=made-up-cron-secret\n' > "$H/cron/cron.d/backup"
+printf '# made by update_cron\n*/5 * * * * /usr/local/emhttp/plugins/x/monitor 2>/dev/null\n' > "$H/cron/crontabs/root"
+mkdir -p "$H/boot/config/plugins/example"; printf '*/5 * * * * /usr/local/emhttp/plugins/x/monitor 2>/dev/null\n' > "$H/boot/config/plugins/example/x.cron"
+printf '/sbin/init\0' > "$P/1/cmdline"; printf '0::/init.scope\n' > "$P/1/cgroup"
+printf '/usr/bin/python3\0/boot/scripts/watch.py\0--password\0made-up-proc-secret\0' > "$P/200/cmdline"; printf '0::/system.slice\n' > "$P/200/cgroup"
+printf 'nginx\0' > "$P/300/cmdline"; printf '0::/\n' > "$P/300/cgroup"
 before=$(cd "$T" && find host sys proc -printf '%p %s %T@ %m\n' | sort | sha256sum)
 out=$T/out; mkdir -p "$out"
-for f in collect/*/*.sh; do
+for f in collect/*/*.sh collect/*/deep/*.sh; do
     n=${f#collect/}; n=${n%.sh}; n=${n//\//-}
-    env -i PATH="${COLLECT_PATH:-/usr/bin:/bin}" HOST="$H" SYS="$S" PROC="$P" COLLECT="$PWD/collect" STOCK="$PWD/platform/unraid/stock" \
+    env -i PATH="${COLLECT_PATH:-/usr/bin:/bin}" HOST="$H" SYS="$S" PROC="$P" COLLECT="$PWD/collect" STOCK="$PWD/platform/unraid/stock" DEEP_SHARES=yes DEEP_PROCESSES=yes \
         "${COLLECT_SH:-sh}" "$f" > "$out/$n.txt" 2> "$out/$n.err" || err "$f" "failed on the made-up host: $(head -3 "$out/$n.err")"
     [[ -s "$out/$n.err" ]] && err "$f" "printed errors on the made-up host: $(head -3 "$out/$n.err")"
 done
 [[ ${KEEP_OUT:-} ]] && rm -rf "$KEEP_OUT" && cp -r "$T" "$KEEP_OUT"
 after=$(cd "$T" && find host sys proc -printf '%p %s %T@ %m\n' | sort | sha256sum)
 [[ "$before" == "$after" ]] || err collect "the made-up host changed while the collectors ran"
-if grep -rl 'made-up-[a-z]*-\(secret\|key\|hash\)\|MADEUPSERIAL\|MADEUPBOARDSERIAL' "$out"/*.txt; then err collect "a collector printed a made-up secret or serial (files above)"; fi
+if grep -rl 'made-up-[a-z-]*-\(secret\|key\|hash\)\|MADEUP[A-Z]*SERIAL' "$out"/*.txt; then err collect "a collector printed a made-up secret or serial (files above)"; fi
 # A few things each must find.
 grep -q '^version = 7.4.1' "$out/unraid-os.txt" || err unraid/os "did not find the version"
 grep -q '^DOCKER_ENABLED = no -> yes' "$out/unraid-stock-diff.txt" || err unraid/stock-diff "did not see docker turned on"
@@ -184,6 +205,17 @@ env -i PATH="${COLLECT_PATH:-/usr/bin:/bin}" HOST="$R2" SYS="$S" PROC="$P" COLLE
 grep -q '^name = Game VM$' "$out/vms-runonly.txt" && grep -q '^state = running$' "$out/vms-runonly.txt" && grep -q '^memory = 4194304 KiB$' "$out/vms-runonly.txt" \
     && grep -q '^cpus = 4$' "$out/vms-runonly.txt" && ! grep -q hunter2 "$out/vms-runonly.txt" && ! grep -q '^autostart' "$out/vms-runonly.txt" \
     || err unraid/vms "did not read a running VM from the run folder: $(head -5 "$out/vms-runonly.txt")"
+L=$out/unraid-leftovers.txt
+grep -q '^template = Old App | my-Old App.xml$' "$L" && grep -q '^image = example/old:2$' "$L" && grep -q '^folder = oldapp$' "$L" && ! grep -q '^folder = app$' "$L" \
+    && grep -q '^folder = gone.plugin$' "$L" && grep -q '^docker-folders = 1$' "$L" && grep -q '^templates = 2$' "$L" || err unraid/leftovers "missed a leftover: $(head -c 600 "$L")"
+grep -q '^service = web$' "$out/unraid-deep-compose.txt" && grep -q '^image = example/db:16$' "$out/unraid-deep-compose.txt" && grep -q '^container-name = oldweb$' "$out/unraid-deep-compose.txt" \
+    || err unraid/deep/compose "did not read the compose file: $(head -c 400 "$out/unraid-deep-compose.txt")"
+F=$out/unraid-deep-files.txt
+grep -q '^tool = rclone | /mnt/user/appdata/rclone/rclone.conf$' "$F" && grep -q '^script = /mnt/user/media/scripts/tidy.sh$' "$F" && grep -q '^mount = //nas/backup | SMB | /mnt/remotes/nas_backup$' "$F" \
+    && grep -q '^root-login-keys = 1$' "$F" && grep -q '^disk = sdd | ST4000DM004 | disk-' "$F" && ! grep -q MADEUPSERIALUD1 "$F" || err unraid/deep/files "missed a file, mount or disk: $(head -c 600 "$F")"
+grep -q '^device = 0658:0200 | Sigma Designs | Z-Wave stick$' "$out/linux-deep-usb.txt" && ! grep -q '1d6b' "$out/linux-deep-usb.txt" || err linux/deep/usb "USB devices: $(cat "$out/linux-deep-usb.txt")"
+grep -qF 'job = 0 3 * * * | /boot/config/backup.sh (arguments hidden)' "$out/unraid-deep-cron.txt" && ! grep -q 'emhttp/plugins/x/monitor' "$out/unraid-deep-cron.txt" || err unraid/deep/cron "cron: $(cat "$out/unraid-deep-cron.txt")"
+grep -q '^program = /usr/bin/python3 (arguments hidden)$' "$out/unraid-deep-processes.txt" && ! grep -q 'nginx' "$out/unraid-deep-processes.txt" || err unraid/deep/processes "programs: $(cat "$out/unraid-deep-processes.txt")"
 [[ ${KEEP_OUT:-} ]] && rm -rf "$KEEP_OUT" && cp -r "$T" "$KEEP_OUT"
 [[ $bad -eq 0 ]] && echo "collectors: $(ls collect/*/*.sh | wc -l) ok (read-only, no secrets printed)"
 exit $bad
