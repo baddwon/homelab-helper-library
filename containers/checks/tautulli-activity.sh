@@ -12,13 +12,14 @@
 #   who | what | player | state | stream (direct play, transcode ...). No addresses are written.
 # Exit 1 when Tautulli does not answer, 2 when it cannot run.
 set -u
-for v in URL KEY_FILE STATE_DIR; do [[ -n "${!v:-}" ]] || { echo "cant watching $v is not set"; exit 2; }; done
+for v in URL KEY_FILE; do [[ -n "${!v:-}" ]] || { echo "cant watching $v is not set"; exit 2; }; done
 [[ "$URL" =~ ^https?://[A-Za-z0-9.:_-]+(/[A-Za-z0-9._/-]*)?$ ]] || { echo "cant watching URL must look like http://<address>:<port>"; exit 2; }
 URL=${URL%/}
 if [[ "${DRY_RUN:-0}" == 1 ]]; then
     echo "ok watching dry run: would read the API key from $KEY_FILE and GET $URL/api/v2?cmd=get_activity"
     exit 0
 fi
+[[ -n "${STATE_DIR:-}" ]] || { echo "cant watching STATE_DIR is not set"; exit 2; }
 for t in jq curl; do command -v "$t" >/dev/null || { echo "cant watching $t is needed"; exit 2; }; done
 [[ -r "$KEY_FILE" ]] || { echo "cant watching cannot read KEY_FILE"; exit 2; }
 key=$(sed -n 's/^[[:space:]]*api_key[[:space:]]*=[[:space:]]*\([A-Za-z0-9]*\).*/\1/p' "$KEY_FILE" | head -1)

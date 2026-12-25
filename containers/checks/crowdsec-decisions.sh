@@ -14,10 +14,11 @@
 # then "community | <n>" for the community and list blocks (counted, not listed).
 # Exit 1 when the local API does not answer or refuses the key, 2 when it cannot run.
 set -u
-for v in URL STATE_DIR; do [[ -n "${!v:-}" ]] || { echo "cant blocked $v is not set"; exit 2; }; done
+for v in URL; do [[ -n "${!v:-}" ]] || { echo "cant blocked $v is not set"; exit 2; }; done
 [[ "$URL" =~ ^https?://[A-Za-z0-9.:_-]+(/[A-Za-z0-9._/-]*)?$ ]] || { echo "cant blocked URL must look like http://<address>:<port>"; exit 2; }
 URL=${URL%/}
 if [[ "${DRY_RUN:-0}" == 1 ]]; then echo "ok blocked dry run: would GET $URL/v1/decisions with the bouncer key"; exit 0; fi
+[[ -n "${STATE_DIR:-}" ]] || { echo "cant blocked STATE_DIR is not set"; exit 2; }
 key=""
 [[ -t 0 ]] || IFS= read -r key || true
 [[ -n "$key" ]] || { echo "cant blocked no bouncer key added (setup page, Settings, CrowdSec)"; exit 2; }
