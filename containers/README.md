@@ -66,6 +66,8 @@ containers/
 | `own-backups` | inside the settings folder: where the app writes its own backups |
 | `own-backups-when` | when the app makes them (e.g. `every 7 days`, `only when you click Backup`) |
 | `live-db` | database files that must never be copied while the app runs, comma separated, `*` allowed |
+| `database` | who backs that database up: `app` (the app does, by itself: the helper leaves the database alone and checks that those backups are recent and leave the server), `app-when-set` (it can, once the owner switches it on or asks for one), `rebuilds` (the app makes the database again by itself), `decide` (no way agreed yet: shown as a gap). Needed whenever there is a `live-db`. The owner can pick another way for each container |
+| `database-how` | one line: what the owner can do, or what is lost without that database |
 | `encrypt` | `always` when the settings hold passwords, keys or tokens in plain text |
 | `restore` | how it comes back, in plain words |
 | `data` | other folders inside the container that are its own data (e.g. `/var/lib/crowdsec/data`), comma separated; kept with it like the settings folder |
