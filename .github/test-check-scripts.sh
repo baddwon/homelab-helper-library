@@ -1,5 +1,5 @@
 #!/bin/bash
-# test-check-scripts.sh: arr-health.sh and qbittorrent-status.sh against a made-up app. Every name and key is made up.
+# test-check-scripts.sh: arr-health.sh, qbittorrent-status.sh and tautulli-activity.sh against a made-up app. Every name and key is made up.
 set -u
 T=$(mktemp -d); PORT=$((20000 + RANDOM % 20000)); pass=0 fail=0
 ok() { if eval "$2"; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL: $1"; fi; }
@@ -24,6 +24,10 @@ class H(http.server.BaseHTTPRequestHandler):
             st = "disconnected" if m == "bad" else "connected"
             return self.send(200, {"connection_status": st, "dht_nodes": 0 if m == "nodht" else 312})
         if self.path == "/api/v2/app/preferences": return self.send(200, {"dht": True})
+        if self.path == "/api/v2?cmd=get_activity":
+            if self.headers.get("X-Api-Key") != "madeupkey12345678": return self.send(401, {})
+            return self.send(200, {"response": {"result": "success", "data": {"stream_count": "1", "sessions": [
+                {"friendly_name": "Pat", "full_title": "Show | One", "player": "TV", "state": "playing", "transcode_decision": "direct play", "ip_address": "198.51.100.7"}]}}})
         self.send(404, {})
 http.server.HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
 PY
@@ -32,6 +36,14 @@ for _ in $(seq 20); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; 
 echo '<Config><ApiKey>madeupkey12345678</ApiKey></Config>' > "$T/config.xml"
 arr() { env -i PATH="$PATH" URL="http://127.0.0.1:$PORT" KEY_FILE="$T/config.xml" HH_OPTIONS="$*" bash containers/checks/arr-health.sh; }
 qb() { env -i PATH="$PATH" URL="http://127.0.0.1:$PORT" bash containers/checks/qbittorrent-status.sh; }
+printf '[General]\napi_key = madeupkey12345678\n' > "$T/config.ini"
+tt() { env -i PATH="$PATH" URL="http://127.0.0.1:$PORT" KEY_FILE="$T/$1" STATE_DIR="$T/st" bash containers/checks/tautulli-activity.sh; }
+ok "watching: count"                'tt config.ini | grep -q "^ok watching 1 stream$"'
+ok "watching: the list"             'grep -q "^Pat | Show   One | TV | playing | direct play$" "$T/st/activity.txt"'
+ok "watching: no addresses kept"    '! grep -q "198.51.100.7" "$T/st/activity.txt"'
+ok "watching: key never printed"    '! tt config.ini | grep -q madeupkey'
+echo "api_key = wrongkey00000" > "$T/bad.ini"
+ok "watching: wrong key fails"      'tt bad.ini | grep -q "^fail watching Tautulli refused the key"' 
 ok "health: clear"                  'arr | grep -q "^ok health no errors in its own health list (1 warning"'
 ok "health: no key file is can't check" 'out=$(env -i PATH="$PATH" URL="http://127.0.0.1:$PORT" bash containers/checks/arr-health.sh); [[ $? == 2 ]] && grep -q "^cant health KEY_FILE is not set" <<< "$out"'
 echo bad > "$T/mode"
