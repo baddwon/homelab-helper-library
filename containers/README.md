@@ -61,6 +61,7 @@ containers/
 | `group` | what kind of app it is, so the setup page can group containers: media, media management, downloads, indexers, requests, network, home automation, home, files, monitoring, security, ai, tools. Containers with no profile go under "Other" |
 | `watch` | the starting watch choice: `off`, `up` (is it running) or `service` (is the app itself healthy) |
 | `health` | for `service`: what is checked, in plain words |
+| `outside` | a safe test from outside (no login, changes nothing) that another server may run when the app is reachable from the internet: `web <path> <code range> \| why`, or `none \| why not`. Missing = not known yet. Multi-server offers only these on "What do you want tested?" |
 | `settings` | the folder inside the container that holds its settings. Default `/config`. |
 | `skip` | inside the settings folder: names not worth copying (logs, caches, thumbnails), comma separated, `*` allowed |
 | `own-backups` | inside the settings folder: where the app writes its own backups |

@@ -2,7 +2,7 @@
 # check-containers.sh: every containers/*.conf uses only known keys and allowed values.
 set -u
 fail=0
-keys=" name what needs match publisher category group watch health settings skip own-backups own-backups-when live-db database database-how encrypt restore key-file port other-folders data check key-power note source checked "
+keys=" name what needs match publisher category group watch health settings skip own-backups own-backups-when live-db database database-how encrypt restore key-file port other-folders data check key-power note source checked outside "
 bad() { echo "FAIL $1: $2"; fail=1; }
 for f in containers/generic.conf containers/apps/*.conf containers/publishers/*.conf; do
   get() { sed -n "s/^$1 *= *//p" "$f" | head -1; }
@@ -13,6 +13,9 @@ for f in containers/generic.conf containers/apps/*.conf containers/publishers/*.
     [[ -n "${BASH_REMATCH[2]}" ]] || bad "$f" "empty value for ${BASH_REMATCH[1]}"
   done < "$f"
   [[ -n "$(get name)" ]] || bad "$f" "missing name"
+  o=$(get outside)
+  # outside: a safe test from outside, values only (Multi-server builds the test from them, never runs text)
+  [[ -z "$o" || "$o" =~ ^none\ \|\ .+$ || "$o" =~ ^web\ /[A-Za-z0-9._~/-]*\ [1-5][0-9][0-9]-[1-5][0-9][0-9]\ \|\ .+$ ]] || bad "$f" "outside is: web <path> <from-to> | why, or none | why"
   c=$(get category); w=$(get watch); e=$(get encrypt); p=$(get port)
   case "$f" in
     */apps/*)
