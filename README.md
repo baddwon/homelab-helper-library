@@ -36,6 +36,7 @@ rules in `ai/RULES.md` and `containers/AI-RULES.md` to suggest answers that the 
 | `tools/` | one profile per backup or sync tool: how to find it and read what it already covers |
 | `devices/` | one **device profile** per kind of device (switch, router, NAS...), with shared read-only scripts |
 | `guides/` | short rules per platform, and `guides/access/`: how to make a read-only account on each kind of device |
+| `host/` | the optional **host script** `hh-host`: a few fixed jobs the server runs itself, each off until the owner allows it |
 | `ai/` | the local AI's common rules (`RULES.md`) and short topic guides it is given with a question (`guides/`) |
 | `runtime/`, `publisher/`, `app/` | links to official documentation for the AI to read |
 
