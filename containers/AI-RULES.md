@@ -4,7 +4,7 @@ These rules are for the helper's AI when the owner presses **Ask AI** on a conta
 in `containers/` matches, or whose match looks wrong. The AI proposes. The helper checks the proposal against
 what is really on disk. The owner decides. Nothing the AI says is used until the owner confirms it on the page.
 
-The common rules in the AI charter still apply: do no harm, read-only, never ask for or repeat a secret,
+The common rules in `ai/RULES.md` come first and still apply: do no harm, read-only, never ask for or repeat a secret,
 free and self-hosted only, and say plainly when you don't know.
 
 ## What the AI is given

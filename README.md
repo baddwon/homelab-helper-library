@@ -24,17 +24,19 @@ Discovery happens in stages, each needing more trust than the last:
 | Closer look | a device or app the owner grants read-only access to | `devices/`, `guides/access/` |
 
 When nothing matches, the helper uses a generic profile and, if the owner has a local AI, follows the AI
-rules in `containers/AI-RULES.md` to suggest answers that the owner confirms.
+rules in `ai/RULES.md` and `containers/AI-RULES.md` to suggest answers that the owner confirms.
 
 ## Folders
 
 | Folder | Holds |
 | --- | --- |
 | `platform/` | one **platform profile** per operating system (where it keeps templates, scripts, settings), plus links to its docs |
+| `hardware/` | one **hardware profile** per server model or motherboard: drive bays, slots, memory limits |
 | `containers/` | one **container profile** per app, one per image publisher, and a generic fallback |
 | `tools/` | one profile per backup or sync tool: how to find it and read what it already covers |
 | `devices/` | one **device profile** per kind of device (switch, router, NAS...), with shared read-only scripts |
 | `guides/` | short rules per platform, and `guides/access/`: how to make a read-only account on each kind of device |
+| `ai/` | the local AI's common rules (`RULES.md`) and short topic guides it is given with a question (`guides/`) |
 | `runtime/`, `publisher/`, `app/` | links to official documentation for the AI to read |
 
 Each folder's README lists the keys its profiles use. Every profile names the official page its facts come

@@ -25,8 +25,13 @@ The owner can name the platform in `helper.conf` (`PLATFORM=`), and that always 
 | `template` | where a container's template lives (`{name}` = container name), or `compose-label` (read from Compose's labels) |
 | `scripts` * | `<reader> <path>`: scheduled scripts. Readers: `user-scripts` (a folder per script, holding `script` and a `name` file), `cron-system` (lines with a user field: /etc/crontab, /etc/cron.d), `cron-user` (per-user crontabs), `systemd-timers` (`.timer` + `.service` files) |
 | `addons`, `addon-word` | add-on files (`*` = the add-on's name), and what the platform calls them |
+| `notify-agents` | folder holding the platform's own notification senders that are turned on, one file per service (`<Service>.sh`); only file names are read |
+| `vms` | `<reader> <settings folder> <run folder> <settings folder on the host>`: virtual machines. Reader: `libvirt` (one XML file per VM; only name, CPUs, memory, disks and passed-through devices are read; `<name>.pid` in the run folder while it runs) |
 | `gateway` | `<reader> <file> <key>`: the router's address |
 | `system-keep` | `<path> \| what it is`: the platform's own settings to keep for a rebuild |
+| `templates-saved` | `<name> \| <folder>`, one line per folder: where every saved container template is, also of containers that are not installed now. The helper keeps an encrypted copy of each folder when no other tool has it |
+| `system-skip` | `<path> \| names`: what the helper leaves out of its copy of that `system-keep` folder, because the platform's own installer brings it back (comma separated, `*` allowed) |
+| `remote-folders` | folders where the platform mounts other machines: a backup copy that lands there has left this server |
 | `backup-default` | the usual Backup folder for the install template |
 | `install` | how the helper is installed on this platform |
 | `source`, `checked` | the official page these facts come from, and when someone last compared them |

@@ -10,14 +10,14 @@
 # Output: "ok|fail status <message>". Firewalled (no incoming connections) is shown but is not a problem.
 # Exit 1 when it is not connected, 2 when it cannot run.
 set -u
-[[ -n "${URL:-}" ]] || { echo "fail status URL is not set"; exit 2; }
-[[ "$URL" =~ ^https?://[A-Za-z0-9.:_-]+(/[A-Za-z0-9._/-]*)?$ ]] || { echo "fail status URL must look like http://<address>:<port>"; exit 2; }
+[[ -n "${URL:-}" ]] || { echo "cant status URL is not set"; exit 2; }
+[[ "$URL" =~ ^https?://[A-Za-z0-9.:_-]+(/[A-Za-z0-9._/-]*)?$ ]] || { echo "cant status URL must look like http://<address>:<port>"; exit 2; }
 URL=${URL%/}
 if [[ "${DRY_RUN:-0}" == 1 ]]; then
     echo "ok status dry run: would GET $URL/api/v2/transfer/info and $URL/api/v2/app/preferences"
     exit 0
 fi
-for t in jq curl; do command -v "$t" >/dev/null || { echo "fail status $t is needed"; exit 2; }; done
+for t in jq curl; do command -v "$t" >/dev/null || { echo "cant status $t is needed"; exit 2; }; done
 body=$(curl -s --connect-timeout 5 --max-time 10 -w '\n%{http_code}' "$URL/api/v2/transfer/info" 2>/dev/null)
 code=${body##*$'\n'}; body=${body%$'\n'*}
 case "$code" in

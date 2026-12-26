@@ -58,13 +58,17 @@ containers/
 | `match` | words found in the image name (comma separated). The longest matching word wins. |
 | `publisher` | publishers only: image prefixes, e.g. `lscr.io/linuxserver/, linuxserver/` |
 | `category` | the starting category (see above) |
+| `group` | what kind of app it is, so the setup page can group containers: media, media management, downloads, indexers, requests, network, home automation, home, files, monitoring, security, ai, tools. Containers with no profile go under "Other" |
 | `watch` | the starting watch choice: `off`, `up` (is it running) or `service` (is the app itself healthy) |
 | `health` | for `service`: what is checked, in plain words |
+| `outside` | a safe test from outside (no login, changes nothing) that another server may run when the app is reachable from the internet: `web <path> <code range> \| why`, or `none \| why not`. Missing = not known yet. Multi-server offers only these on "What do you want tested?" |
 | `settings` | the folder inside the container that holds its settings. Default `/config`. |
 | `skip` | inside the settings folder: names not worth copying (logs, caches, thumbnails), comma separated, `*` allowed |
 | `own-backups` | inside the settings folder: where the app writes its own backups |
 | `own-backups-when` | when the app makes them (e.g. `every 7 days`, `only when you click Backup`) |
 | `live-db` | database files that must never be copied while the app runs, comma separated, `*` allowed |
+| `database` | who backs that database up: `app` (the app does, by itself: the helper leaves the database alone and checks that those backups are recent and leave the server), `app-when-set` (it can, once the owner switches it on or asks for one), `rebuilds` (the app makes the database again by itself), `decide` (no way agreed yet: shown as a gap). Needed whenever there is a `live-db`. The owner can pick another way for each container |
+| `database-how` | one line: what the owner can do, or what is lost without that database |
 | `encrypt` | `always` when the settings hold passwords, keys or tokens in plain text |
 | `restore` | how it comes back, in plain words |
 | `data` | other folders inside the container that are its own data (e.g. `/var/lib/crowdsec/data`), comma separated; kept with it like the settings folder |
@@ -81,9 +85,11 @@ A profile's `check = <name> | script <file>.sh` runs a script from `containers/c
 or API call can't tell (a sync tool: every folder and every device it syncs with). Same rules as device scripts: read-only (GET
 requests only), settings from variables, any key read from a file, `DRY_RUN=1` shows what it would do, one
 `ok|warn|fail <check> <message>` line per result, exit 0 (all fine), 1 (something failed) or 2 (it could not
-run). The helper gives every check script `URL` (the container's address and the profile's port) and, when the
+run: then say why on a `cant <check> <message>` line, which the helper shows as "can't check", not as a failure).
+The helper gives every check script `URL` (the container's address and the profile's port, or the owner's web
+address for it, which may be https and end in a path) and, when the
 profile names a key file, `KEY_FILE` (that file in the settings folder). Your own scripts in `/config/checks/`
-get the same, plus `HH_NAME`, `HH_ADDRESS`, `HH_PORT`, `HH_APPDATA` (its settings folder, read-only) and `HH_KEY_FILE`. Optional first lines `# every = 10m` and `# time-limit = 60s` set its pace (default 5 minutes) and how long it may run (default 30 seconds). A check that learns what is normal also gets `STATE_DIR`, a folder only it writes to
+get the same, plus `HH_NAME`, `HH_ADDRESS`, `HH_PORT`, `HH_URL` (the owner's web address for it, empty when none), `HH_APPDATA` (its settings folder, read-only) and `HH_KEY_FILE`. Optional first lines `# every = 10m` and `# time-limit = 60s` set its pace (default 5 minutes) and how long it may run (default 30 seconds). `# needs-key = yes` marks a script that needs a key the owner adds on the setup page: until one is added it doesn't run and shows "no key added yet", never as an alert; the key reaches it on standard input only. A check that learns what is normal also gets `STATE_DIR`, a folder only it writes to
 (`/config/state/<row>-<check>/`), where it keeps what it learned as plain JSON.
 
 ## How the helper talks to each container
