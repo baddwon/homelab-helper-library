@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# needs-key = yes
+# (The check runner runs it only once the owner has added a bouncer key; until then it shows "no key added yet", no alert.)
 # crowdsec-decisions.sh: which addresses CrowdSec is blocking right now, for the monitor page.
 # Read-only: one GET to CrowdSec's local API, /v1/decisions, with a BOUNCER key. A bouncer key can only read
 # decisions; it cannot add or remove a ban, and the helper never bans or unbans (do that in CrowdSec itself).

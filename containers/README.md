@@ -89,7 +89,7 @@ run: then say why on a `cant <check> <message>` line, which the helper shows as 
 The helper gives every check script `URL` (the container's address and the profile's port, or the owner's web
 address for it, which may be https and end in a path) and, when the
 profile names a key file, `KEY_FILE` (that file in the settings folder). Your own scripts in `/config/checks/`
-get the same, plus `HH_NAME`, `HH_ADDRESS`, `HH_PORT`, `HH_URL` (the owner's web address for it, empty when none), `HH_APPDATA` (its settings folder, read-only) and `HH_KEY_FILE`. Optional first lines `# every = 10m` and `# time-limit = 60s` set its pace (default 5 minutes) and how long it may run (default 30 seconds). A check that learns what is normal also gets `STATE_DIR`, a folder only it writes to
+get the same, plus `HH_NAME`, `HH_ADDRESS`, `HH_PORT`, `HH_URL` (the owner's web address for it, empty when none), `HH_APPDATA` (its settings folder, read-only) and `HH_KEY_FILE`. Optional first lines `# every = 10m` and `# time-limit = 60s` set its pace (default 5 minutes) and how long it may run (default 30 seconds). `# needs-key = yes` marks a script that needs a key the owner adds on the setup page: until one is added it doesn't run and shows "no key added yet", never as an alert; the key reaches it on standard input only. A check that learns what is normal also gets `STATE_DIR`, a folder only it writes to
 (`/config/state/<row>-<check>/`), where it keeps what it learned as plain JSON.
 
 ## How the helper talks to each container
