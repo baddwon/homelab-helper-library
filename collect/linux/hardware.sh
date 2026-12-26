@@ -54,6 +54,9 @@ for p in "$SYS"/bus/pci/devices/*; do
     kv link-width "$(first "$p/current_link_width")"
     kv max-link-speed "$(first "$p/max_link_speed")"
     kv max-link-width "$(first "$p/max_link_width")"
+    # the bridge ports above it, nearest last: a slot in the DMI tables often names the port, not the card
+    up=$(readlink -f "$p" 2>/dev/null | tr '/' '\n' | grep -E '^[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]$' | grep -vx "$a" | tr '\n' ' ')
+    [ -n "$up" ] && kv upstream "${up% }"
     for s in "$SYS"/bus/pci/slots/*; do
         [ -r "$s/address" ] || continue
         case $a in "$(first "$s/address")".*) kv slot "${s##*/}" ;; esac
