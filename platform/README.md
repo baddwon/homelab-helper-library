@@ -29,7 +29,7 @@ The owner can name the platform in `helper.conf` (`PLATFORM=`), and that always 
 | `vms` | `<reader> <settings folder> <run folder> <settings folder on the host>`: virtual machines. Reader: `libvirt` (one XML file per VM; only name, CPUs, memory, disks and passed-through devices are read; `<name>.pid` in the run folder while it runs) |
 | `gateway` | `<reader> <file> <key>`: the router's address |
 | `system-keep` | `<path> \| what it is`: the platform's own settings to keep for a rebuild |
-| `templates-saved` | `<name> \| <folder>`, one line per folder: where every saved container template is, also of containers that are not installed now. The helper keeps an encrypted copy of each folder |
+| `templates-saved` | `<name> \| <folder>`, one line per folder: where every saved container template is, also of containers that are not installed now. The helper keeps an encrypted copy of each folder when no other tool has it |
 | `system-skip` | `<path> \| names`: what the helper leaves out of its copy of that `system-keep` folder, because the platform's own installer brings it back (comma separated, `*` allowed) |
 | `remote-folders` | folders where the platform mounts other machines: a backup copy that lands there has left this server |
 | `backup-default` | the usual Backup folder for the install template |
